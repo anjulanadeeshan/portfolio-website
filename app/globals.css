@@ -108,22 +108,16 @@ h3 {
     24px 24px;
 }
 
-/* Fade up as content scrolls into view. Browsers without scroll timelines just show it. */
+/* Plays once when Reveal first scrolls into view. Content is never hidden otherwise. */
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: fade-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0px entry 180px;
-    }
-  }
+.fade-up {
+  animation: fade-up 0.5s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -93,6 +93,8 @@ export const projects: Project[] = [
     featured: true,
     status: "live",
     links: { live: "https://www.serendiagem.com/", repo: "https://github.com/Bashitha267/serendiagems", caseStudy: true },
+    // TODO(Anjula): this screenshot looks grey because it was captured with the site's hero overlay and no
+    // hero text. Retake it once the page has fully loaded and replace public/projects/serendia-gems/home.webp.
     images: [shot("serendia-gems", "home", "Serendia Gems home page", 1440, 708)],
     year: 2026,
   },

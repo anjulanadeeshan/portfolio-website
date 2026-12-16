@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
+import { AvailabilityBadge } from "../AvailabilityBadge";
 import { DownloadCvButton } from "../DownloadCvButton";
 
 // Back and front layers of the mockup, using each project's first screenshot.
@@ -17,9 +18,8 @@ export function Hero() {
       <section className="shell grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr]">
         <div className="min-w-0 space-y-5">
           <ul className="flex flex-wrap gap-2 text-xs font-semibold">
-            <li className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5">
-              <span aria-hidden className="size-2 rounded-full bg-cyan" />
-              {site.availability}
+            <li>
+              <AvailabilityBadge />
             </li>
             <li className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5">
               <Users size={14} aria-hidden className="text-accent" />
