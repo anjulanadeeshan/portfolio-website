@@ -1,12 +1,39 @@
-# React + Vite
+# Anjula Nadeeshan: portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Next.js (App Router), TypeScript, Tailwind CSS, Motion and MDX.
 
-Currently, two official plugins are available:
+![Home page](docs/home.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Run it
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Checks: `npm run lint`, `npm run typecheck`, `npm run build`.
+
+If Windows Application Control blocks Next's native compiler, the npm scripts switch to the WebAssembly one automatically. It is slower.
+
+## Update the content
+
+| To change | Edit |
+| --- | --- |
+| Name, links, photo | `content/site.ts` |
+| Projects | `content/projects.ts`, plus `content/case-studies/<slug>.mdx` and `public/projects/<slug>/` |
+| Timeline | `content/experience.ts` |
+| Tech stack | `content/skills.ts` |
+| CV | replace `public/cv/Anjula-Nadeeshan-CV.pdf` and rebuild |
+
+The CV buttons stay hidden until that PDF exists. `/cv.pdf` is the short link to it. Keep the home address and ID numbers out of the file.
+
+## Deploy
+
+Import the repository into Vercel and set the variables in `.env.example`. Without `RESEND_API_KEY` the contact form shows an error that points visitors to email.
+
+## Before launch
+
+- [ ] Check the wording of every case study and timeline entry
+- [ ] Set up Resend and send a test message
+- [ ] Connect the domain and set `NEXT_PUBLIC_SITE_URL`
+- [ ] Lighthouse mobile 90+ on the deployed site

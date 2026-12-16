@@ -1,0 +1,39 @@
+## Problem
+
+A warehouse business has to track stock, suppliers, supply invoices, shops, returns and sales. The Warehouse Management System brings these into one web application with a point of sale terminal for cashiers.
+
+## My role
+
+Frontend developer in a team, working through branches and pull requests. My commits cover:
+
+- The cashier point of sale terminal and its sidebar navigation.
+- Role guards so cashiers only reach the screens meant for them.
+- Redesigns of the dashboard, login, products, suppliers and settings pages.
+- On the backend, super admin roles and password reset support.
+
+## Architecture
+
+The client and server live in separate repositories. The frontend is React 19 with TypeScript and Vite, using React Router and Recharts. The backend is a Laravel 12 API with Sanctum authentication.
+
+Splitting the two means each side can be built and reviewed on its own, with the REST API as the contract between them.
+
+## Key features
+
+- Point of sale terminal for cashiers.
+- Products and stock breakdown.
+- Suppliers and supply invoices.
+- Shops, returns and resources.
+- Monthly reports.
+- Role-based access.
+
+## Challenges
+
+**Making the checkout usable at a counter.** The payment panel is pinned to the bottom of the screen and only the product list and cart scroll, so the total and pay button stay in reach.
+
+**Staying consistent across many screens.** As pages were built by different people, the sidebar and page layouts were standardised, and an authentication state bug on refresh was fixed along the way.
+
+**Separating what each role can do.** A cashier needs a fast checkout and little else, while an administrator needs stock, supplier and settings screens. Route guards and a role-aware sidebar keep those two experiences apart, and the API adds its own authentication.
+
+## Results
+
+The team merged the work through pull requests, with seed data so anyone can run the system with realistic products, suppliers and invoices.

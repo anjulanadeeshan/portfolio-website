@@ -1,0 +1,27 @@
+## Problem
+
+A Sri Lankan gem business sells to collectors, many of them abroad, who cannot pick up a stone before they enquire. The website has to show the collection clearly, explain where the stones come from and answer the questions a first-time buyer is likely to ask: whether a stone is natural or treated, whether it is certified and whether it can be shipped.
+
+## My role
+
+Contributor on a team project. My work centralised the product data into a single module and changed how the product page fetches it, including showing a proper "not found" page for a product that does not exist. The changes were merged through a pull request.
+
+## Architecture
+
+A Next.js App Router site written in TypeScript and styled with Tailwind CSS, deployed on Netlify. Product information lives in one data module that the product pages read from, and a React context holds the shopping cart so that every page can use it.
+
+## Key features
+
+- Collections page for browsing gemstones.
+- A page for each product.
+- A cart drawer available across the site.
+- An about page covering the business and its heritage.
+- Frequently asked questions on treatment, certification, returns and international shipping.
+
+## Challenges
+
+**One source of truth for products.** When product details are repeated in several components, a price or description can change in one place and stay old in another. Moving them into one module means a product is edited once, and pages that ask for a missing product fail cleanly instead of rendering half empty.
+
+## Results
+
+The site is live at serendiagem.com.

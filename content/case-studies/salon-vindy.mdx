@@ -1,0 +1,33 @@
+## Problem
+
+Salon Vindy is a small home salon in Gampaha. Customers mostly arrive on phones, often on mobile data, and want to know three things quickly: what a service costs, whether the salon is open and how to get there.
+
+## My role
+
+Designer and developer, from the first version to the mobile-first redesign.
+
+## Architecture
+
+A Next.js and TypeScript site with no backend. Services, prices, offers and gallery entries live in data files, and every booking opens WhatsApp with a ready-written message. There is no account to create and no payment to handle.
+
+## Key features
+
+- Call, WhatsApp and directions within thumb reach.
+- Prices in LKR, filterable by category.
+- Gallery with before-and-after photos and videos.
+- Special offers updated from one file.
+- Opening status, Google Maps directions and structured data for local search.
+
+## Challenges
+
+**Very heavy media.** The first version shipped about 189 MB of images, with single photos around 20 MB. Compressing them and replacing script-driven animation with CSS made the site far lighter for budget phones.
+
+**Matching the business.** The early emerald-and-gold luxury styling did not fit a friendly, affordable local salon. The redesign work puts clear prices and direct contact first.
+
+**Finding the salon.** Local customers search on their phones, so the site publishes structured data describing the business, a sitemap and a direct Google Maps directions link. The map pin and address were corrected so directions lead to the right door.
+
+**Access for everyone.** The site has a skip link, menus that announce whether they are open, and reduced-motion support for visitors who turn animation off. Separate hero images for phone, tablet and desktop avoid sending large files to small screens.
+
+## Results
+
+The site is live on Netlify. A multi-service booking basket and a Sinhala version are planned.

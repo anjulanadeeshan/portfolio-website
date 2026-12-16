@@ -1,0 +1,31 @@
+## Problem
+
+A final-year student juggles several projects at once: coursework, a dissertation, a job search. Deadlines, time spent, the weekly logbook and learning progress usually end up in different places. SyncFlow started as a multi-tenant task management SaaS and is now tuned for this personal use, with the organisation features kept light.
+
+## My role
+
+Full-stack developer: the Next.js web app, the NestJS API, the database schema and the CI pipeline.
+
+## Architecture
+
+The web app is Next.js 16 with React 19. It talks over REST to a NestJS API, which uses Prisma with PostgreSQL. Sessions are HTTP-only cookies, and write requests carry a CSRF header.
+
+The API is a **modular monolith** rather than microservices: one application with feature modules for authentication, organisations, projects, tasks, the board, collaboration, the dashboard and learning. That keeps operations simple while leaving clean boundaries to split later if there is a measured reason.
+
+## Key features
+
+- A dashboard across every project, with overdue counts and an on-track, at-risk or behind badge.
+- Kanban board and list views with labels, priorities, comments and activity history.
+- Milestones, time tracking and an automatically built weekly logbook.
+- A read-only supervisor link that expires and can be revoked.
+- Course tracking, certificates and a skills matrix.
+
+## Challenges
+
+**Too many requests on the project page.** It loaded tasks, members and labels before mounting the board, which then made another request. The compact list is now the default, the board loads only when asked for, and changing a filter costs one request instead of three.
+
+**Security with cookie sessions.** Passwords are hashed with Argon2id, refresh sessions rotate, sensitive routes are rate limited, and every project route is authorised on the server. Share-link tokens are stored only as hashes.
+
+## Results
+
+The repository has unit, integration and Playwright browser tests, including accessibility checks, running in GitHub Actions. Design decisions are recorded as architecture decision records.

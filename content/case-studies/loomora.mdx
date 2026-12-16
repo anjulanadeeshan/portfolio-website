@@ -1,0 +1,43 @@
+## Problem
+
+An online fashion shop needs two products in one: a storefront that customers enjoy using on a phone, and an admin area where the owner can manage the catalogue and orders without touching a database.
+
+## My role
+
+Full-stack developer: storefront, admin workspace, REST API and deployment.
+
+## Architecture
+
+The React frontend is deployed on Netlify. The Express API runs in a Docker container on a VPS behind Nginx with HTTPS. MongoDB Atlas stores the data, Cloudinary hosts product and profile images, and Brevo sends transactional email.
+
+Images are uploaded through Multer to Cloudinary, and only the returned URLs are saved with the related documents. This keeps the API server stateless and the database small.
+
+## Key features
+
+**For customers**
+
+- Product search, category and type filters, and price sorting.
+- Shopping bag, checkout and order tracking.
+- Accounts with JWT sessions and email password recovery.
+- Ratings and written feedback on delivered orders.
+
+**For administrators**
+
+- Dashboard figures for revenue, orders, products and customers.
+- Product management, including sizes, categories and bestseller flags.
+- Order, payment and fulfilment status controls.
+- Feedback approval and a customer directory.
+
+## Challenges
+
+**Keeping the admin area protected.** Admin routes are guarded on the API with authorisation middleware, not only hidden in the interface, and the production password is kept out of the public repository.
+
+**Deploying two halves separately.** A static frontend and a containerised API live on different hosts, so the API needs HTTPS and an explicit list of allowed origins.
+
+**Keeping the catalogue in step.** The backend includes a script that synchronises catalogue data, with a preview run that shows what would change before anything is written.
+
+**One design for two audiences.** Shoppers and administrators both use phones, so the admin area has its own responsive navigation instead of a desktop-only dashboard.
+
+## Results
+
+The store is live, with customer and admin flows deployed end to end. Admin access is available on request.
