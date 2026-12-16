@@ -9,12 +9,12 @@ export function Projects() {
   return (
     <Section id="projects" label="work" title="Featured projects">
       <Reveal>
-        <ProjectCard project={lead} feature />
+        <ProjectCard project={lead} overlay feature />
       </Reveal>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {rest.map((p) => (
           <Reveal key={p.slug} className="grid">
-            <ProjectCard project={p} />
+            <ProjectCard project={p} overlay />
           </Reveal>
         ))}
       </div>
