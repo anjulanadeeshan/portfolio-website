@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
 import { AvailabilityBadge } from "../AvailabilityBadge";
+import { Hero3D } from "../Hero3D";
 import { DownloadCvButton } from "../DownloadCvButton";
 
 // Back and front layers of the mockup, using each project's first screenshot.
@@ -14,8 +15,9 @@ const layers = [
 
 export function Hero() {
   return (
-    <div className="hero-grid">
-      <section className="shell grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr]">
+    <div className="hero-grid relative isolate">
+      <Hero3D />
+      <section className="shell relative grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr]">
         <div className="min-w-0 space-y-5">
           <ul className="flex flex-wrap gap-2 text-xs font-semibold">
             <li>
@@ -44,7 +46,7 @@ export function Hero() {
           </p>
         </div>
         <div className="mx-auto w-full max-w-xl">
-          {layers.map(({ slug, position }) => {
+          {layers.map(({ slug, position }, index) => {
             const project = getProject(slug);
             const image = project?.images[0];
             if (!project || !image) return null;
@@ -66,7 +68,9 @@ export function Hero() {
                   width={image.width}
                   height={image.height}
                   sizes="(min-width: 1024px) 480px, 90vw"
+                  // The back screenshot is the largest thing on a phone screen, so it goes first.
                   loading="eager"
+                  fetchPriority={index === 0 ? "high" : "low"}
                   className="h-auto w-full"
                 />
               </Link>

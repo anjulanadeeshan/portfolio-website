@@ -7,9 +7,9 @@ import { Navbar } from "@/components/Navbar";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
-const heading = Space_Grotesk({ subsets: ["latin"], variable: "--font-space" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "optional" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", preload: false, display: "optional" });
+const heading = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "optional" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

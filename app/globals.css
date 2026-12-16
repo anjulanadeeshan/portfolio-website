@@ -108,6 +108,42 @@ h3 {
     24px 24px;
 }
 
+/* Hero background: wireframe cubes and a floor grid receding in perspective. */
+.cube-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(32deg);
+  animation: spin-3d linear infinite;
+}
+
+.cube-3d > span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+@keyframes spin-3d {
+  to {
+    transform: rotateX(336deg) rotateY(392deg);
+  }
+}
+
+.floor-3d {
+  position: absolute;
+  inset: auto -50% 0;
+  height: 70%;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: bottom;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 28%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 28%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(transparent, #000);
+}
+
 /* Plays once when Reveal first scrolls into view. Content is never hidden otherwise. */
 @keyframes fade-up {
   from {
