@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
 import { AvailabilityBadge } from "../AvailabilityBadge";
-import { Hero3D } from "../Hero3D";
+import { HeroTrace } from "../HeroTrace";
 import { DownloadCvButton } from "../DownloadCvButton";
 
 // Back and front layers of the mockup, using each project's first screenshot.
@@ -16,20 +16,20 @@ const layers = [
 export function Hero() {
   return (
     <div className="hero-grid relative isolate">
-      <Hero3D />
+      <HeroTrace />
       <section className="shell relative grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr]">
         <div className="min-w-0 space-y-5">
-          <ul className="flex flex-wrap gap-2 text-xs font-semibold">
+          <ul className="flex flex-wrap gap-2">
             <li>
               <AvailabilityBadge />
             </li>
-            <li className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5">
-              <Users size={14} aria-hidden className="text-accent" />
+            <li className="chip">
+              <Users size={14} aria-hidden className="text-muted" />
               {site.badge}
             </li>
           </ul>
-          <h1 className="text-5xl leading-[1.05] font-bold tracking-tight lg:text-[4.25rem]">Hi, I&apos;m {site.name}</h1>
-          <p className="font-heading text-2xl font-semibold text-accent">{site.role}</p>
+          <h1 className="text-5xl leading-[1.04] font-light lg:text-[4.5rem]">Hi, I&apos;m {site.name}</h1>
+          <p className="font-mono text-sm tracking-wide text-accent">{site.role}</p>
           <p className="max-w-xl text-lg text-muted">{site.tagline}</p>
           <div className="flex flex-wrap items-center gap-3">
             <Link href="/#projects" className="btn btn-primary">View projects</Link>
@@ -54,12 +54,12 @@ export function Hero() {
               <Link
                 key={slug}
                 href={`/projects/${slug}`}
-                className={`block overflow-hidden rounded-xl border border-line bg-surface shadow-2xl shadow-black/25 transition-transform motion-safe:hover:-translate-y-1 ${position}`}
+                className={`block overflow-hidden rounded-xl border border-line-strong bg-surface transition-colors hover:border-muted ${position}`}
               >
                 <span className="flex items-center gap-1.5 border-b border-line px-3 py-2">
-                  <span aria-hidden className="size-2 rounded-full bg-line" />
-                  <span aria-hidden className="size-2 rounded-full bg-line" />
-                  <span aria-hidden className="size-2 rounded-full bg-line" />
+                  <span aria-hidden className="size-2 rounded-full bg-line-strong" />
+                  <span aria-hidden className="size-2 rounded-full bg-line-strong" />
+                  <span aria-hidden className="size-2 rounded-full bg-line-strong" />
                   <span className="ml-2 font-mono text-xs text-muted">{project.title}</span>
                 </span>
                 <Image

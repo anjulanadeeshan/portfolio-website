@@ -30,7 +30,7 @@ export default async function CaseStudy({ params }: PageProps<"/projects/[slug]"
   return (
     <article className="shell py-14">
       <Link href="/projects" className="text-sm text-accent">← All projects</Link>
-      <h1 className="mt-4 text-4xl font-bold">{project.title}</h1>
+      <h1 className="mt-4 text-4xl font-light sm:text-5xl">{project.title}</h1>
       <p className="mt-3 text-lg text-muted">{project.summary}</p>
       <p className="mt-3 font-mono text-sm text-muted">
         {project.role} · {project.stack.join(", ")}
@@ -44,7 +44,7 @@ export default async function CaseStudy({ params }: PageProps<"/projects/[slug]"
       </div>
       {project.images.length > 0 && (
         <>
-          <h2 className="mt-10 mb-4 text-2xl font-semibold">Screenshots</h2>
+          <h2 className="mt-10 mb-4 text-2xl font-normal">Screenshots</h2>
           <div className="flex flex-wrap items-start gap-5">
             {project.images.map((img) => (
               <Image

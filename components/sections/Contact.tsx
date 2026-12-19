@@ -23,7 +23,7 @@ export function Contact() {
             {methods.map(({ label, value, href, Icon, wide }) => {
               const content = (
                 <>
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-accent">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md border border-line-strong text-muted">
                     <Icon size={18} aria-hidden />
                   </span>
                   <span className="min-w-0">

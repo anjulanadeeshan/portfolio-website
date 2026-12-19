@@ -26,18 +26,18 @@ export function About() {
         </Reveal>
         <Reveal>
           <div className={`${tile} flex items-center gap-4`}>
-            <MapPin aria-hidden size={28} className="shrink-0 text-accent" />
+            <MapPin aria-hidden size={28} className="shrink-0 text-muted" />
             <p>
-              <span className="block font-heading font-semibold">{site.location}</span>
+              <span className="block font-heading font-medium">{site.location}</span>
               <span className="text-sm text-muted">Location</span>
             </p>
           </div>
         </Reveal>
         <Reveal className="lg:col-span-2">
           <div className={`${tile} flex items-center gap-4`}>
-            <GraduationCap aria-hidden size={28} className="shrink-0 text-accent" />
+            <GraduationCap aria-hidden size={28} className="shrink-0 text-muted" />
             <p>
-              <span className="block font-heading font-semibold">Computer Science undergraduate</span>
+              <span className="block font-heading font-medium">Computer Science undergraduate</span>
               <span className="text-sm text-muted">University of Jaffna</span>
             </p>
           </div>
@@ -46,10 +46,10 @@ export function About() {
         <div id="stack" className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-4">
           <Reveal className="sm:col-span-2 lg:col-span-4">
             <div className={tile}>
-              <h3 className="mb-4 font-semibold">Main stack</h3>
+              <h3 className="mb-4 font-medium">Main stack</h3>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {mainTools.map((t) => (
-                  <li key={t} className="flex flex-col items-center gap-2 rounded-xl border border-accent bg-accent/10 py-4 font-heading font-semibold">
+                  <li key={t} className="flex flex-col items-center gap-2 rounded-md border border-line bg-bg-alt py-4 font-heading font-medium">
                     <TechIcon name={t} size={32} />
                     {t}
                   </li>
@@ -60,12 +60,12 @@ export function About() {
           {skills.map(({ group, items }) => (
             <Reveal key={group}>
               <div className={tile}>
-                <h3 className="mb-3 font-semibold">
+                <h3 className="mb-3 font-medium">
                   <span className="text-muted">Also use:</span> {group}
                 </h3>
                 <ul className="flex flex-wrap gap-2">
                   {items.map((s) => (
-                    <li key={s} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-sm">
+                    <li key={s} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-2.5 py-1 text-sm">
                       <TechIcon name={s} size={14} />
                       {s}
                     </li>

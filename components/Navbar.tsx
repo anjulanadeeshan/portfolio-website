@@ -43,18 +43,18 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
       <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="font-mono font-bold" aria-label={`${site.name}, home`}>
-          AN<span className="text-accent">.</span>
+        <Link href="/" className="font-mono font-medium" aria-label={`AN. ${site.name}, home`}>
+          AN<span className="text-signal">.</span>
         </Link>
-        <ul className="hidden gap-6 text-sm md:flex">
+        <ul className="hidden gap-1 text-sm md:flex">
           {links.map(([label, href, id]) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={active === id ? "location" : undefined}
-                className="border-b-2 border-transparent py-1 text-muted hover:text-fg aria-[current]:border-accent aria-[current]:font-semibold aria-[current]:text-fg"
+                className="rounded-md px-3 py-1.5 text-muted hover:bg-bg-alt hover:text-fg aria-[current]:bg-bg-alt aria-[current]:font-medium aria-[current]:text-fg"
               >
                 {label}
               </Link>
@@ -66,7 +66,7 @@ export function Navbar() {
           <ThemeToggle />
           <button
             type="button"
-            className="rounded-full p-2 md:hidden"
+            className="rounded-md p-2 hover:bg-bg-alt md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label="Menu"
@@ -84,7 +84,7 @@ export function Navbar() {
                 href={href}
                 onClick={() => setOpen(false)}
                 aria-current={active === id ? "location" : undefined}
-                className="block py-2 aria-[current]:font-semibold aria-[current]:text-accent"
+                className="block rounded-md px-3 py-2 aria-[current]:bg-bg-alt aria-[current]:font-medium"
               >
                 {label}
               </Link>

@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { sendMessage, type ContactState } from "@/app/actions/contact";
 
-const field = "mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2";
+const field = "mt-1 w-full rounded-md border border-line-strong bg-bg px-3 py-2";
 
 export function ContactForm() {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendMessage, { status: "idle" });
@@ -26,7 +26,7 @@ export function ContactForm() {
       <button type="submit" disabled={pending} className="btn btn-primary">
         {pending ? "Sending…" : "Send message"}
       </button>
-      <p role="status" className={`text-sm ${state.status === "error" ? "text-red-500" : "text-cyan"}`}>
+      <p role="status" className={`text-sm ${state.status === "error" ? "text-danger" : "text-green"}`}>
         {state.message}
       </p>
     </form>

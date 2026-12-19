@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function CvPage() {
   return (
     <div className="shell py-14">
-      <h1 className="mb-6 text-4xl font-bold">CV</h1>
+      <h1 className="mb-8 text-4xl font-light sm:text-5xl">CV</h1>
       {hasCv ? (
         <>
           <div className="mb-6 flex flex-wrap items-start gap-3">

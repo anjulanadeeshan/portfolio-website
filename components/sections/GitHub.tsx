@@ -13,7 +13,7 @@ export async function GitHub() {
   if (!data) return null;
   return (
     <Section id="github" label="github" title="GitHub activity">
-      <p className="font-heading text-lg">
+      <p className="font-heading text-xl font-light">
         {data.contributions !== null && `${data.contributions} contributions in the last year · `}
         {data.repoCount} public repositories
       </p>
@@ -22,8 +22,8 @@ export async function GitHub() {
       </p>
       <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {data.latest.map((r) => (
-          <li key={r.name} className="card p-5 transition hover:border-accent motion-safe:hover:-translate-y-1">
-            <a href={r.html_url} className="font-semibold text-accent">{r.name}</a>
+          <li key={r.name} className="card p-5 transition hover:border-line-strong">
+            <a href={r.html_url} className="font-medium text-accent">{r.name}</a>
             <p className="mt-2 text-sm text-muted">{shorten(r.description ?? "No description")}</p>
             <p className="mt-3 font-mono text-xs text-muted">{r.language}</p>
           </li>
