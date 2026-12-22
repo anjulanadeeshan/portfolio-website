@@ -1,11 +1,12 @@
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { site } from "@/content/site";
-import { GitHubLogo, LinkedInLogo } from "./BrandLogos";
+import { GitHubLogo, GmailLogo, LinkedInLogo } from "./BrandLogos";
 import { RowReveal } from "./RowReveal";
 
 const profiles = [
   { name: "GitHub", Logo: GitHubLogo, handle: `@${site.github}`, href: `https://github.com/${site.github}` },
   ...(site.linkedin ? [{ name: "LinkedIn", Logo: LinkedInLogo, handle: site.linkedin.replace(/^.*linkedin\.com\//, ""), href: site.linkedin }] : []),
+  { name: "Gmail", Logo: GmailLogo, handle: site.email, href: `mailto:${site.email}` },
 ];
 
 const facts = [
@@ -21,20 +22,22 @@ export function Footer() {
     <footer className="blueprint relative isolate border-t border-line text-sm">
       <RowReveal className="shell py-10 sm:py-14">
         <div data-row className="grid gap-px border border-(--wire) bg-(--wire) *:bg-bg">
-          <ul className="grid gap-px bg-(--wire)! *:bg-bg sm:auto-cols-fr sm:grid-flow-col">
+          <ul className="grid gap-px bg-(--wire)! *:bg-bg lg:grid-flow-col lg:auto-cols-fr">
             {profiles.map(({ name, Logo, handle, href }) => (
               <li key={name}>
-                <a href={href} className="group flex h-full items-center gap-4 lg:gap-6 px-4 py-6 -outline-offset-2 hover:bg-surface sm:px-6 sm:py-10">
-                  <Logo className="size-10 shrink-0 lg:size-14" />
+                <a href={href} className="group flex h-full items-center gap-4 px-4 py-6 -outline-offset-2 hover:bg-surface sm:px-6 lg:py-10">
+                  <Logo className="size-10 shrink-0 lg:size-12" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-3xl font-light tracking-tight lg:text-5xl">{name}</span>
-                    <span className="mt-2 block font-mono text-xs wrap-anywhere text-muted sm:mt-3 md:text-sm">{handle}</span>
+                    <span className="flex items-center justify-between gap-3 font-heading text-3xl font-light tracking-tight lg:text-4xl">
+                      {name}
+                      <ArrowUpRight
+                        aria-hidden
+                        strokeWidth={1.25}
+                        className="size-8 shrink-0 text-accent transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-focus-visible:translate-x-1 group-focus-visible:-translate-y-1"
+                      />
+                    </span>
+                    <span className="mt-2 block font-mono text-xs wrap-anywhere text-muted">{handle}</span>
                   </span>
-                  <ArrowUpRight
-                    aria-hidden
-                    strokeWidth={1.25}
-                    className="size-8 shrink-0 text-accent transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-focus-visible:translate-x-1 group-focus-visible:-translate-y-1 lg:size-10"
-                  />
                 </a>
               </li>
             ))}
