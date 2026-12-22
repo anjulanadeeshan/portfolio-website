@@ -4,13 +4,14 @@ import { ArrowDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getProject } from "@/content/projects";
 import { projectDiagrams, stackDiagram, technologies } from "@/content/stack";
-import { draw, HEIGHT, left, NODE_WIDTH, top } from "@/lib/connections";
+import { draw, HEIGHT, left, NODE_WIDTH, top, type DrawnLink } from "@/lib/connections";
+import { motion } from "@/lib/motion";
 import { usePlayOnce } from "@/lib/usePlayOnce";
 import { ArchitectureConnections } from "./ArchitectureConnections";
 import { PartDetails, ProjectDetails, StackIntro, TechnologyDetails } from "./TechnologyDetails";
 import { TechnologyNode } from "./TechnologyNode";
 
-const tab = "min-h-11 cursor-pointer border-b-2 text-sm transition-colors duration-200";
+const tab = "min-h-11 cursor-pointer border-b-2 text-sm";
 const tabState = (on: boolean) => (on ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg");
 const legend = [
   ["request", "Request"],
@@ -18,6 +19,12 @@ const legend = [
   ["deploy", "Hosting"],
   ["tool", "Tooling"],
 ];
+
+const buildTime = () => motion.slow * 2 + motion.base; // nodes, then lines, then their ends
+
+// One request through the whole stack, from the user interface to the database. The nodes on the way cover the line.
+const JOURNEY = ["HTML-React", "React-Express", "Express-MongoDB"];
+const journey = (links: DrawnLink[]) => JOURNEY.map((id) => links.find((link) => link.id === id)?.d ?? "").join("").replace(/(?!^)M/g, "L");
 
 export function ArchitectureExplorer() {
   const root = useRef<HTMLDivElement>(null);
@@ -27,7 +34,8 @@ export function ArchitectureExplorer() {
   const [layer, setLayer] = useState<string | null>(null); // small screens can show one layer at a time
   const [preview, setPreview] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  usePlayOnce(root, 1200);
+  const [travelled, setTravelled] = useState(false);
+  usePlayOnce(root, buildTime);
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -56,19 +64,31 @@ export function ArchitectureExplorer() {
     const touching = diagram.connections.filter(
       ([from, to]) => from === focus || to === focus || (from === group?.title && (project || technologies[to].related.includes(focus))),
     );
+    // Follow the requests from there both ways, so the whole path from the interface to the database lights up.
+    const follow = (name: string, end: 0 | 1) => {
+      for (const link of diagram.connections) {
+        if (link[2] !== "request" || link[end] !== name) continue;
+        if (!touching.includes(link)) touching.push(link);
+        follow(link[end === 0 ? 1 : 0], end);
+      }
+    };
+    follow(focus, 0);
+    follow(focus, 1);
+    if (project && group) follow(group.title, 0);
     const names = new Set([focus, ...(project ? [] : technologies[focus].related)]);
-    for (const [from, to] of touching) {
+    for (const [from, to, kind] of touching) {
       names.add(to);
       const whole = diagram.groups.find(({ title }) => title === from);
       if (!whole) names.add(from);
       // In the whole stack only the related technologies light up, since not all of a layer runs there.
-      else if (project && to === focus) whole.nodes.forEach(({ name }) => names.add(name));
+      else if (project && whole !== group && (to === focus || kind === "request")) whole.nodes.forEach(({ name }) => names.add(name));
     }
     return { lines: new Set(touching.map(([from, to]) => `${from}-${to}`)), names };
   }, [diagram, focus, project]);
 
   const show = (slug: string | null) => {
     setProject(slug);
+    setTravelled(true);
     setSelected(null);
     setPreview(null);
   };
@@ -103,7 +123,7 @@ export function ArchitectureExplorer() {
                 type="button"
                 aria-pressed={slug === project}
                 onClick={() => show(slug)}
-                className={`min-h-11 cursor-pointer text-sm transition-colors duration-200 ${slug === project ? "text-accent" : "text-muted hover:text-fg"}`}
+                className={`min-h-11 cursor-pointer text-sm ${slug === project ? "text-accent" : "text-muted hover:text-fg"}`}
               >
                 {getProject(slug)!.title}
               </button>
@@ -143,6 +163,12 @@ export function ArchitectureExplorer() {
           {width > 0 && (
             <svg key={project ?? "stack"} aria-hidden width={width} height={HEIGHT} className="absolute inset-0 overflow-visible">
               <ArchitectureConnections links={links} lit={lines} idleDots={!!project} />
+              {!travelled && !lines && (
+                <g className="arch-dots is-journey" onAnimationEnd={() => setTravelled(true)}>
+                  <path d={journey(links)} pathLength={1} strokeWidth={9} strokeOpacity={0.25} />
+                  <path d={journey(links)} pathLength={1} strokeWidth={4} />
+                </g>
+              )}
             </svg>
           )}
           {/* One flat list, so a technology keeps its element and glides to its place in the next diagram. */}
@@ -162,7 +188,7 @@ export function ArchitectureExplorer() {
                   <div
                     key={node.name}
                     className={`arch-place lg:absolute lg:w-(--node) ${hidden}`}
-                    style={{ left: `${left(node.column ?? group.column)}%`, top: top(node.row), animationDelay: `${(node.column ?? group.column) * 120}ms` }}
+                    style={{ left: `${left(node.column ?? group.column)}%`, top: top(node.row), animationDelay: `calc(var(--motion-stagger) * ${(node.column ?? group.column) * 2})` }}
                   >
                     <TechnologyNode
                       node={node}

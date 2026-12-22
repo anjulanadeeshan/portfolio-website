@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 export default function CvPage() {
   return (
     <div className="shell py-14">
-      <h1 className="mb-8 text-4xl font-light sm:text-5xl">CV</h1>
+      <h1 className="enter mb-8 text-4xl font-light sm:text-5xl">CV</h1>
       {hasCv ? (
         <>
-          <div className="mb-6 flex flex-wrap items-start gap-3">
+          <div className="enter mb-6 flex flex-wrap items-start gap-3" style={{ "--i": 1 } as React.CSSProperties}>
             <DownloadCvButton placement="cv-page" />
             <a href={site.cv.path} target="_blank" rel="noopener" className="btn btn-outline">Open in new tab</a>
           </div>

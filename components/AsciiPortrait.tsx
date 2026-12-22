@@ -4,12 +4,13 @@ import { Pause, Play } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 import { CELL_RATIO, CELLS, COLS, ROWS } from "@/lib/ascii-portrait";
+import { motion } from "@/lib/motion";
 import { useHeroPause } from "./HeroStage";
 
 const RAMP = " .:+*coxX#%@"; // light to heavy; no dashes, which join up into stripes
 const LAST = RAMP.length - 1;
 const FPS = 24;
-const INTRO = 1.8; // seconds for the portrait to assemble
+const INTRO = motion.portrait / 1000; // seconds for random characters to resolve into the face
 const REACH = 19; // how far around the pointer the characters react, in columns
 const PUSH = 0.7; // how far those characters scatter, in columns; small, so the face stays readable
 // A click sends one ring outwards. Sizes in columns, times in seconds.
@@ -23,7 +24,7 @@ const LIGHT = Float32Array.from(CELLS, (c) => (c === "0" ? -1 : (parseInt(c, 16)
 // A fixed random number per cell, so the noise looks the same from frame to frame.
 const SEED = Float32Array.from(CELLS, (_, i) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1);
 
-// The portrait assembles once per page load, not again when the theme changes.
+// The portrait resolves once per page load, not again when the theme changes.
 let elapsed = 0;
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -47,7 +48,7 @@ function readColors(hex: string, dark: boolean) {
 // Lighter characters are also fainter, which shades the face.
 const opacity = (glyph: number) => 0.6 + 0.4 * (glyph / LAST);
 
-// Draws the portrait from characters. It assembles once, then a band of light drifts through it and the characters
+// Draws the portrait from characters. Random characters resolve into it once, then a band of light drifts through it and the characters
 // near the pointer grow denser, scatter slightly and drift back. Every character has the colour of the photo
 // there. Only cells that changed since the last frame are redrawn; the scattered ones are drawn on a second canvas on top, so they can leave their cells.
 function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, dark: boolean) {
@@ -104,9 +105,9 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
       // every part enough ink to show its colour, such as black hair on the dark page.
       let weight = 0.5 + 0.5 * (dark ? LIGHT[i] : 1 - LIGHT[i]);
 
-      const arrived = clamp((intro * 1.5 - row / ROWS - seed * 0.35) * 4);
-      if (arrived < 1) {
-        weight = arrived === 0 ? 0 : (seed * 7 + frame * 0.37) % 1;
+      // Until its moment comes, roughly from the top down, a cell shows random characters that grow denser.
+      if (intro < row / ROWS / 2 + seed / 2) {
+        weight = ((seed * 7 + (frame >> 1) * 0.37) % 1) * Math.min(1, 0.2 + intro * 2);
       } else if (time > INTRO) {
         const distance = Math.abs((col / COLS + row / ROWS) / 2 - (band * 1.5 - 0.25));
         weight += clamp(1 - distance / 0.07) * 0.22;

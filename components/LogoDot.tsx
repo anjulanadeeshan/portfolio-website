@@ -27,10 +27,10 @@ export function LogoDot({ onClick }: { onClick: () => void }) {
       onPointerLeave={() => setTip(false)}
       onFocus={(e) => setTip(e.currentTarget.matches(":focus-visible"))}
       onBlur={() => setTip(false)}
-      className="relative -mr-3.5 inline-flex h-11 items-center pr-3.5 text-signal transition-colors duration-200 hover:text-(--trace-green) focus-visible:text-(--trace-green) motion-reduce:transition-none"
+      className="relative -mr-3.5 inline-flex h-11 items-center pr-3.5 text-signal hover:text-(--trace-green) focus-visible:text-(--trace-green)"
     >
       .
-      {tip && <span aria-hidden className="chip absolute top-full left-0 whitespace-nowrap text-fg">{site.availability}</span>}
+      {tip && <span aria-hidden className="appear chip absolute top-full left-0 whitespace-nowrap text-fg">{site.availability}</span>}
     </Link>
   );
 }

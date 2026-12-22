@@ -14,7 +14,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const links = [
   ["About", "/about", "about"],
   ["Stack", "/stack", "stack"],
-  ["Projects", "/projects", "projects"],
+  ["Projects", "/#projects", "projects"],
   ["Experience", "/experience", "experience"],
   ["Contact", "/contact", "contact"],
 ];
@@ -83,7 +83,7 @@ export function Navbar() {
         </div>
       </nav>
       {open && (
-        <ul id="mobile-menu" className="shell space-y-1 pb-4 md:hidden">
+        <ul id="mobile-menu" className="appear shell space-y-1 pb-4 md:hidden">
           {links.map(([label, href, id]) => (
             <li key={href}>
               <Link

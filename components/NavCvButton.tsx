@@ -25,7 +25,7 @@ export function NavCvButton() {
   return (
     <div
       inert={!shown}
-      className={`absolute right-full transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none lg:mr-1 ${shown ? "" : "invisible translate-x-2 opacity-0"}`}
+      className={`absolute right-full transition-[opacity,translate,visibility] duration-(--motion-base) lg:mr-1 ${shown ? "" : "invisible translate-x-2 opacity-0"}`}
     >
       <DownloadCvButton placement="nav" variant="nav" />
     </div>

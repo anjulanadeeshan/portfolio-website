@@ -36,9 +36,12 @@ export function ContactForm() {
   const form = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState<ContactState, FormData>(send, { status: "idle" });
   const [edited, setEdited] = useState<Errors | null>(null); // errors found here, or cleared by typing
-  const [seen, setSeen] = useState<ContactState | null>(null); // the success whose message has closed
+  const [seen, setSeen] = useState<ContactState | null>(null); // the result the button no longer shows
   const errors = edited ?? (pending ? {} : (state.fields ?? {}));
-  const sent = !pending && state.status === "success" && seen !== state;
+  // What the button says follows the real result. A failure stays until something is typed or sent again.
+  const fresh = !pending && seen !== state;
+  const failed = fresh && state.status === "error" && !state.fields;
+  const label = pending ? "Sending…" : failed ? "Not sent. Try again" : fresh && state.status === "success" ? "Sent ✓" : "Send message";
 
   useEffect(() => {
     if (state.status === "idle") return;
@@ -72,7 +75,7 @@ export function ContactForm() {
     onChange: () => errors[name] && setEdited({ ...errors, [name]: undefined }),
     className: "field",
   });
-  const label = (name: Name, text: string) => (
+  const caption = (name: Name, text: string) => (
     <label htmlFor={`contact-${name}`} className="block text-sm font-medium">
       {text}
     </label>
@@ -85,20 +88,20 @@ export function ContactForm() {
     );
 
   return (
-    <form ref={form} action={action} onSubmit={onSubmit} noValidate aria-label="Send a message" className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+    <form ref={form} action={action} onSubmit={onSubmit} onInput={() => failed && setSeen(state)} noValidate aria-label="Send a message" className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
       <div>
-        {label("name", "Name")}
-        <input {...field("name")} maxLength={80} autoComplete="name" />
+        {caption("name", "Name")}
+        <div className="field-line"><input {...field("name")} maxLength={80} autoComplete="name" /></div>
         {error("name")}
       </div>
       <div>
-        {label("email", "Email")}
-        <input {...field("email")} type="email" maxLength={120} autoComplete="email" />
+        {caption("email", "Email")}
+        <div className="field-line"><input {...field("email")} type="email" maxLength={120} autoComplete="email" /></div>
         {error("email")}
       </div>
       <div className="sm:col-span-2">
-        {label("message", "Message")}
-        <textarea {...field("message")} maxLength={3000} rows={4} />
+        {caption("message", "Message")}
+        <div className="field-line"><textarea {...field("message")} maxLength={3000} rows={4} /></div>
         {error("message")}
       </div>
       {/* Honeypot: hidden from people, filled in by bots. */}
@@ -106,9 +109,14 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="btn btn-primary min-h-11 min-w-36 cursor-pointer justify-self-start disabled:cursor-wait disabled:opacity-70 max-sm:w-full"
+        className={`btn btn-primary ${failed ? "is-error" : ""} min-h-11 min-w-36 cursor-pointer justify-self-start disabled:cursor-wait disabled:opacity-70 max-sm:w-full`}
       >
-        {pending ? "Sending…" : sent ? "Sent ✓" : "Send message"}
+        {/* All four share one place, so the button keeps its size. */}
+        <span className="grid *:[grid-area:1/1]">
+          {["Send message", "Sending…", "Sent ✓", "Not sent. Try again"].map((text) => (
+            <span key={text} aria-hidden={text !== label} className={`swap ${text === label ? "is-active" : ""}`}>{text}</span>
+          ))}
+        </span>
       </button>
     </form>
   );

@@ -19,7 +19,7 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="blueprint relative pb-6">
       <SheetReferences labels={["A1", "A8", "F1", "F8"]} />
 
-      <h1 id="hero-title" className="px-5 pt-8 text-center text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:pt-4 lg:text-[3.5rem]">
+      <h1 id="hero-title" className="enter px-5 pt-8 text-center text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:pt-4 lg:text-[3.5rem]">
         Hi, I&apos;m {site.name}
       </h1>
 

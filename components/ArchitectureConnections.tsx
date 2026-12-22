@@ -18,7 +18,7 @@ export function ArchitectureConnections({ links, lit, idleDots }: Props) {
           <g
             key={on ? "lit" : "idle"}
             className={`arch-dots ${on ? "is-lit" : ""}`}
-            style={{ animationDuration: `${on ? 1.3 + (i % 3) * 0.25 : 6}s`, animationDelay: `${on ? 0 : 1 + (i % 4) * 1.2}s` }}
+            style={on ? undefined : { animationDelay: `calc(var(--motion-flow) * ${(i % 4) / 5})` }}
           >
             <path d={d} pathLength={1} strokeWidth={9} strokeOpacity={0.25} />
             <path d={d} pathLength={1} strokeWidth={4} />

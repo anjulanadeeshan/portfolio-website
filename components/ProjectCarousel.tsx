@@ -1,10 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Code, ExternalLink, FileText } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Project } from "@/content/projects";
+import { Screenshot } from "./Screenshot";
 
 const FRAME = 16 / 10;
 
@@ -14,36 +14,21 @@ const distance = (i: number, index: number, count: number) => {
   return ((((i - index + half) % count) + count) % count) - half;
 };
 
-function Screenshot({ image }: { image: Project["images"][number] }) {
-  // Close to the frame's shape: fill it. Otherwise show the whole picture on a plain background.
-  const fills = Math.abs(image.width / image.height - FRAME) < 0.1;
-  return (
-    <div className="relative aspect-16/10 border-b border-line bg-bg-alt">
-      <Image
-        src={image.src}
-        alt={image.alt}
-        fill
-        draggable={false}
-        sizes="(min-width: 1024px) 640px, 85vw"
-        className={fills ? "object-cover object-top" : "object-contain"}
-      />
-    </div>
-  );
-}
-
-function Details({ project }: { project: Project }) {
+// The parts follow one another in and out when the project changes.
+function Details({ project, active }: { project: Project; active: boolean }) {
+  const part = (i: number, className: string) => ({ className: `swap ${active ? "is-active" : ""} ${className}`, style: { "--i": i } as React.CSSProperties });
   const { live, repo, caseStudy } = project.links;
   return (
     <>
-      <p className="text-lg leading-snug text-pretty">{project.summary}</p>
-      <div className="mt-4 border-l-2 border-accent pl-3">
+      <p {...part(0, "text-lg leading-snug text-pretty")}>{project.summary}</p>
+      <div {...part(1, "mt-4 border-l-2 border-accent pl-3")}>
         <p className="font-mono text-xs text-muted">My role: {project.role}</p>
         <p className="mt-1 text-sm">{project.highlight}</p>
       </div>
-      <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-2">
+      <ul aria-label="Technologies" {...part(2, "mt-4 flex flex-wrap gap-2")}>
         {project.stack.map((name) => <li key={name} className="chip text-muted">{name}</li>)}
       </ul>
-      <p className="mt-5 flex flex-wrap gap-2 [&>a]:min-h-11">
+      <p {...part(3, "mt-5 flex flex-wrap gap-2 [&>a]:min-h-11")}>
         {live && <a href={live} className="btn btn-primary"><ExternalLink size={16} aria-hidden /> Live</a>}
         {repo && <a href={repo} className="btn btn-outline"><Code size={16} aria-hidden /> Code</a>}
         {caseStudy && <Link href={`/projects/${project.slug}`} className="btn btn-outline"><FileText size={16} aria-hidden /> Case study</Link>}
@@ -186,10 +171,10 @@ export function ProjectCarousel({ projects, heading }: { projects: Project[]; he
               }}
             >
               <div
-                className={`carousel-card card overflow-hidden ${place === 0 ? "is-active" : ""}`}
+                className={`carousel-card card overflow-hidden ${place === 0 ? "is-active shot-trigger" : ""}`}
                 style={{ opacity: 1 - 0.55 * near, transitionDuration: drag === null ? undefined : "0s" }}
               >
-                <Screenshot image={project.images[0]} />
+                <Screenshot image={project.images[0]} frame={FRAME} sizes="(min-width: 1024px) 640px, 85vw" />
                 {/* On the right, the centre card covers the start of the name, so it moves over by the covered part. */}
                 <h3
                   id={`project-${project.slug}`}
@@ -214,9 +199,9 @@ export function ProjectCarousel({ projects, heading }: { projects: Project[]; he
             data-details
             aria-labelledby={`project-${project.slug}`}
             inert={i !== index}
-            className={`carousel-details ${i === index ? "is-active" : ""}`}
+            className="carousel-details"
           >
-            <Details project={project} />
+            <Details project={project} active={i === index} />
           </article>
         ))}
       </div>

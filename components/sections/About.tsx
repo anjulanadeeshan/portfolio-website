@@ -1,6 +1,7 @@
 import { AboutIntro } from "../AboutIntro";
 import { ArchitectureExplorer } from "../ArchitectureExplorer";
 import { LineReveal, Words } from "../LineReveal";
+import { SectionTitle } from "../SectionTitle";
 import { SheetReferences } from "../SheetReferences";
 import { TechIcon } from "../TechIcon";
 
@@ -20,8 +21,7 @@ export function About() {
 
         <div id="stack" role="region" aria-labelledby="stack-title" className="mt-20 sm:mt-28">
           <LineReveal>
-            <p className="font-mono text-sm tracking-wide text-accent">Tech stack</p>
-            <h2 id="stack-title" className="mt-3 text-3xl font-light sm:text-5xl"><Words>How I build.</Words></h2>
+            <SectionTitle id="stack-title" label="Tech stack" title="How I build." />
             <p className="mt-4 mb-8 max-w-[60ch] text-lg text-muted"><Words>The technologies I use to build, connect and deploy web applications.</Words></p>
           </LineReveal>
           <ArchitectureExplorer />

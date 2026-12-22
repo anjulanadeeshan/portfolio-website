@@ -2,7 +2,11 @@
 
 import { useRef, useState } from "react";
 import type { Contributions, Day } from "@/lib/github";
+import { motion } from "@/lib/motion";
+import { usePlayOnce } from "@/lib/usePlayOnce";
+import { CountUp } from "./CountUp";
 
+const revealTime = () => motion.slow * 2 + motion.base;
 const PITCH = 12; // px: half a cell of the blueprint grid
 const parse = (date: string) => new Date(`${date}T00:00:00Z`);
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -12,6 +16,7 @@ const describe = ({ count, date }: Day) => `${count === 0 ? "No" : count} contri
 // One square per day, one column per week. Arrow keys move between days.
 export function ContributionHeatmap({ total, days }: Contributions) {
   const root = useRef<HTMLDivElement>(null);
+  usePlayOnce(root, revealTime);
   const [focusable, setFocusable] = useState(days.length - 1);
   const [tip, setTip] = useState<{ day: number; x: number; y: number } | null>(null);
 
@@ -40,8 +45,8 @@ export function ContributionHeatmap({ total, days }: Contributions) {
   };
 
   return (
-    <div ref={root} className="relative min-w-0">
-      <p className="text-xl font-light">{total.toLocaleString("en")} contributions in the last 12 months</p>
+    <div ref={root} className="heatmap-reveal relative min-w-0">
+      <p className="text-xl font-light"><CountUp value={total} /> contributions in the last 12 months</p>
       {/* Right to left only for the scrolling, so small screens start at the most recent weeks. */}
       <div dir="rtl" onScroll={() => setTip(null)} className="mt-5 w-fit max-w-full overflow-x-auto pb-2">
         <div dir="ltr" style={{ width: weeks * PITCH }}>
@@ -71,7 +76,7 @@ export function ContributionHeatmap({ total, days }: Contributions) {
                       tabIndex={i === focusable ? 0 : -1}
                       aria-label={describe(day)}
                       onClick={() => setFocusable(i)}
-                      style={{ gridColumn: Math.floor((i + offset) / 7) + 1, gridRow: weekday + 1 }}
+                      style={{ gridColumn: Math.floor((i + offset) / 7) + 1, gridRow: weekday + 1, "--week": (Math.floor((i + offset) / 7) / weeks).toFixed(2) } as React.CSSProperties}
                     />
                   ) : null,
                 )}
@@ -86,7 +91,7 @@ export function ContributionHeatmap({ total, days }: Contributions) {
         <span className="ml-1">More</span>
       </p>
       {tip && (
-        <p aria-hidden className="node-box is-strong pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full px-2 py-1 font-mono text-[0.6875rem] whitespace-nowrap" style={{ left: tip.x, top: tip.y - 6 }}>
+        <p aria-hidden className="appear node-box is-strong pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full px-2 py-1 font-mono text-[0.6875rem] whitespace-nowrap" style={{ left: tip.x, top: tip.y - 6 }}>
           {describe(days[tip.day])}
         </p>
       )}

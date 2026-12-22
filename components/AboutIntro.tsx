@@ -2,6 +2,8 @@ import { ArrowUpRight, BookOpen, CalendarCheck, CodeXml, GraduationCap, MapPin, 
 import Link from "next/link";
 import { details } from "@/content/site";
 import { LineReveal, Words } from "./LineReveal";
+import { RowReveal } from "./RowReveal";
+import { SectionTitle } from "./SectionTitle";
 
 const icons = [MapPin, GraduationCap, ScrollText, CalendarCheck, CodeXml, BookOpen];
 
@@ -11,8 +13,7 @@ const Strong = ({ children }: { children: string }) => <strong className="font-m
 export function AboutIntro() {
   return (
     <LineReveal>
-      <p className="font-mono text-sm tracking-wide text-accent">About</p>
-      <h2 id="about-title" className="mt-3 text-3xl font-light sm:text-5xl"><Words>Behind the code.</Words></h2>
+      <SectionTitle id="about-title" label="About" title="Behind the code." />
 
       <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div className="max-w-[60ch] space-y-5 text-lg leading-relaxed text-muted">
@@ -28,11 +29,12 @@ export function AboutIntro() {
           </p>
         </div>
 
-        <dl data-card className="self-start border-t border-line-strong">
+        <RowReveal className="self-start">
+        <dl className="border-t border-line-strong">
           {details.map(({ label, value, href }, i) => {
             const Icon = icons[i];
             return (
-              <div key={label} className="grid grid-cols-[1.25rem_1fr] items-baseline gap-x-3 border-b border-line-strong py-2.5 sm:grid-cols-[1.25rem_11rem_1fr]">
+              <div key={label} data-row className="grid grid-cols-[1.25rem_1fr] items-baseline gap-x-3 border-b border-line-strong py-2.5 sm:grid-cols-[1.25rem_11rem_1fr]">
                 <span aria-hidden className="row-span-2 self-center text-muted sm:row-span-1">
                   {Icon ? <Icon size={16} strokeWidth={1.5} /> : <span className="trace-dot ml-1 block size-2 rounded-full bg-[var(--trace-green)]" />}
                 </span>
@@ -48,6 +50,7 @@ export function AboutIntro() {
             );
           })}
         </dl>
+        </RowReveal>
       </div>
     </LineReveal>
   );

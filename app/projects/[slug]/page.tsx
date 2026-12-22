@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LineReveal } from "@/components/LineReveal";
 import { getProject, projects } from "@/content/projects";
 
 export const dynamicParams = false;
@@ -30,7 +31,8 @@ export default async function CaseStudy({ params }: PageProps<"/projects/[slug]"
   return (
     <article className="shell py-14">
       <Link href="/projects" className="text-sm text-accent">← All projects</Link>
-      <h1 className="mt-4 text-4xl font-light sm:text-5xl">{project.title}</h1>
+      <h1 className="enter mt-4 text-4xl font-light sm:text-5xl">{project.title}</h1>
+      <div className="enter" style={{ "--i": 1 } as React.CSSProperties}>
       <p className="mt-3 text-lg text-muted">{project.summary}</p>
       <p className="mt-3 font-mono text-sm text-muted">
         {project.role} · {project.stack.join(", ")}
@@ -39,12 +41,13 @@ export default async function CaseStudy({ params }: PageProps<"/projects/[slug]"
         {live && <a href={live} className="btn btn-primary">Live site</a>}
         {repo && <a href={repo} className="btn btn-outline">Code</a>}
       </p>
+      </div>
       <div className="max-w-3xl">
         <Body />
       </div>
       {project.images.length > 0 && (
         <>
-          <h2 className="mt-10 mb-4 text-2xl font-normal">Screenshots</h2>
+          <LineReveal><h2 data-word className="mt-10 mb-4 text-2xl font-normal">Screenshots</h2></LineReveal>
           <div className="flex flex-wrap items-start gap-5">
             {project.images.map((img) => (
               <Image

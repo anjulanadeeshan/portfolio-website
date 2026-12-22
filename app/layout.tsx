@@ -1,13 +1,14 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono, Inter } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { Providers } from "@/components/Providers";
 import { SectionLinks } from "@/components/SectionLinks";
 import { Spotlight } from "@/components/Spotlight";
 import { Toaster } from "@/components/Toaster";
 import { site } from "@/content/site";
+import { motionVars } from "@/lib/motion";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "optional" });
@@ -23,9 +24,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} ${heading.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${mono.variable} ${heading.variable}`} style={motionVars} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <Providers>
           <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
           <Spotlight />
           <Navbar />
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <Toaster />
           <SectionLinks />
-        </ThemeProvider>
+        </Providers>
         <Analytics />
       </body>
     </html>

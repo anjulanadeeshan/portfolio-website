@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { featuredProjects } from "@/content/projects";
-import { LineReveal, Words } from "../LineReveal";
+import { LineReveal } from "../LineReveal";
 import { ProjectCarousel } from "../ProjectCarousel";
+import { SectionTitle } from "../SectionTitle";
 import { SheetReferences } from "../SheetReferences";
 
 // Sheet 3 of the blueprint: one project at a time in the centre, the others one step away.
@@ -13,12 +14,7 @@ export function Projects() {
         <LineReveal>
           <ProjectCarousel
             projects={featuredProjects}
-            heading={
-              <>
-                <p className="font-mono text-sm tracking-wide text-accent">Work</p>
-                <h2 id="projects-title" className="mt-3 text-3xl font-light sm:text-5xl"><Words>Featured projects</Words></h2>
-              </>
-            }
+            heading={<SectionTitle id="projects-title" label="Work" title="Featured projects" />}
           />
         </LineReveal>
         <p className="mt-8 text-center">

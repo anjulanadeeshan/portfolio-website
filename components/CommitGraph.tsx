@@ -67,7 +67,7 @@ export function CommitGraph() {
                 <span className={`commit-node ${current ? "is-current" : ""}`} style={{ top: NODE_Y }} />
               </div>
               <div className="pb-5">
-                <NodeBox strong={current} className="p-4 sm:px-5">
+                <NodeBox strong={current} className="card-hover p-4 sm:px-5">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
                     <span>{branch}</span>
                     <span className="md:hidden">{period}</span>

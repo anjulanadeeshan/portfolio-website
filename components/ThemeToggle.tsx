@@ -3,8 +3,8 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { flushSync } from "react-dom";
+import { motion } from "@/lib/motion";
 
-const FADE = 250; // ms, the same as in globals.css
 const COLORS = ["--bg", "--surface", "--bg-alt", "--fg", "--muted", "--line", "--line-strong", "--accent", "--green", "--danger"];
 
 // For browsers without view transitions: fades the colour variables themselves, so the grid fades too.
@@ -20,7 +20,7 @@ function fadeColors(change: () => void) {
   void getComputedStyle(root).backgroundColor; // start from the current colours
   change();
   clearTimeout(timer);
-  timer = setTimeout(() => root.classList.remove("theme-fade"), FADE + 50);
+  timer = setTimeout(() => root.classList.remove("theme-fade"), motion.base + 50);
 }
 
 export function ThemeToggle() {

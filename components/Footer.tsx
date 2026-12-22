@@ -1,6 +1,7 @@
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { site } from "@/content/site";
 import { GitHubLogo, LinkedInLogo } from "./BrandLogos";
+import { RowReveal } from "./RowReveal";
 
 const profiles = [
   { name: "GitHub", Logo: GitHubLogo, handle: `@${site.github}`, href: `https://github.com/${site.github}` },
@@ -18,12 +19,12 @@ const facts = [
 export function Footer() {
   return (
     <footer className="blueprint relative isolate border-t border-line text-sm">
-      <div className="shell py-10 sm:py-14">
-        <div className="grid gap-px border border-(--wire) bg-(--wire) *:bg-bg">
+      <RowReveal className="shell py-10 sm:py-14">
+        <div data-row className="grid gap-px border border-(--wire) bg-(--wire) *:bg-bg">
           <ul className="grid gap-px bg-(--wire)! *:bg-bg sm:auto-cols-fr sm:grid-flow-col">
             {profiles.map(({ name, Logo, handle, href }) => (
               <li key={name}>
-                <a href={href} className="group flex h-full items-center gap-4 lg:gap-6 px-4 py-6 -outline-offset-2 transition-colors duration-200 hover:bg-surface sm:px-6 sm:py-10">
+                <a href={href} className="group flex h-full items-center gap-4 lg:gap-6 px-4 py-6 -outline-offset-2 hover:bg-surface sm:px-6 sm:py-10">
                   <Logo className="size-10 shrink-0 lg:size-14" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-heading text-3xl font-light tracking-tight lg:text-5xl">{name}</span>
@@ -32,7 +33,7 @@ export function Footer() {
                   <ArrowUpRight
                     aria-hidden
                     strokeWidth={1.25}
-                    className="size-8 shrink-0 text-accent transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:-translate-y-1 group-focus-visible:translate-x-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none lg:size-10"
+                    className="size-8 shrink-0 text-accent transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-focus-visible:translate-x-1 group-focus-visible:-translate-y-1 lg:size-10"
                   />
                 </a>
               </li>
@@ -43,7 +44,7 @@ export function Footer() {
               <div key={label} className="p-4 sm:px-6">
                 <dt className="font-mono text-xs text-muted">{label}</dt>
                 <dd className="mt-1.5">
-                  {dot && <span aria-hidden className="mr-2 mb-px inline-block size-2 rounded-full bg-[var(--trace-green)]" />}
+                  {dot && <span aria-hidden className="trace-dot mr-2 mb-px inline-block size-2 rounded-full bg-[var(--trace-green)]" />}
                   {value}
                 </dd>
               </div>
@@ -53,11 +54,11 @@ export function Footer() {
             <p>© {new Date().getFullYear()} {site.name}</p>
             <a href="#top" className="group inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-fg -outline-offset-2 hover:text-accent sm:px-6">
               Back to top
-              <ArrowUp size={16} aria-hidden className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+              <ArrowUp size={16} aria-hidden className="transition-transform group-hover:-translate-y-0.5" />
             </a>
           </div>
         </div>
-      </div>
+      </RowReveal>
     </footer>
   );
 }

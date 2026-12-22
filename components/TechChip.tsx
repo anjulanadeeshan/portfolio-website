@@ -12,7 +12,7 @@ type Props = {
   labelClassName?: string;
 };
 
-export const traceLine = "stroke-line-strong transition-[stroke] duration-200";
+export const traceLine = "stroke-line-strong transition-[stroke]";
 
 // A technology in a blueprint graph. Hover and focus report to the graph, which lights up the connected parts.
 export function TechChip({ name, lit, href, onActive, trace = "var(--trace-blue)", iconSize = 14, className = "", labelClassName }: Props) {
@@ -24,7 +24,7 @@ export function TechChip({ name, lit, href, onActive, trace = "var(--trace-blue)
       onFocus={() => onActive(true)}
       onBlur={() => onActive(false)}
       style={{ "--trace": trace } as React.CSSProperties}
-      className={`chip min-h-8 whitespace-nowrap transition-colors duration-200 ${className} ${lit ? "text-accent sm:border-[var(--trace)]" : "text-muted"}`}
+      className={`chip min-h-8 whitespace-nowrap ${className} ${lit ? "text-accent sm:border-[var(--trace)]" : "text-muted"}`}
     >
       <TechIconCopy name={name} size={iconSize} />
       <span className={labelClassName}>{name}</span>

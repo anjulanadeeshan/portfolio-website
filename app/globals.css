@@ -52,6 +52,8 @@
   --color-green: var(--green);
   --color-danger: var(--danger);
   --color-signal: var(--signal);
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--motion-change);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
   --font-heading: var(--font-dm-sans), var(--font-inter), system-ui, sans-serif;
@@ -74,9 +76,17 @@ h3 {
   letter-spacing: -0.02em;
 }
 
+/* Motion: every duration and easing is a --motion-… variable from lib/motion.ts. */
 @layer base {
   .font-mono {
     font-weight: 500;
+  }
+  /* Everything that can be clicked answers hover, focus and press in the same way. */
+  a,
+  button {
+    transition-property: color, background-color, border-color, text-decoration-color, opacity;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-change);
   }
 }
 
@@ -95,6 +105,15 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+}
+
+/* The hover and focus answer of every card. */
+@utility card-hover {
+  transition: border-color var(--motion-fast) var(--motion-change);
+  &:hover,
+  &:has(:focus-visible) {
+    border-color: var(--wire-strong);
+  }
 }
 
 /* Small tag or status chip. */
@@ -121,7 +140,6 @@ h3 {
   padding: 0.6rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  transition: background-color 0.15s, border-color 0.15s;
 }
 
 @utility btn-primary {
@@ -144,11 +162,12 @@ h3 {
 /* Switching themes: the page cross-fades. Older browsers fade the colour variables while .theme-fade is set. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.25s;
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--motion-change);
 }
 
 .theme-fade {
-  transition: 0.25s;
+  transition: var(--motion-base) var(--motion-change);
   transition-property: --bg, --surface, --bg-alt, --fg, --muted, --line, --line-strong, --accent, --green, --danger;
 }
 
@@ -193,7 +212,7 @@ h3 {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--trace-blue) 13%, transparent), transparent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s;
+  transition: opacity var(--motion-base) var(--motion-change);
 }
 
 /* The portrait fades out inside its own box, so this gap always keeps the text clear of it. */
@@ -237,36 +256,80 @@ h3 {
 .skills-track {
   display: flex;
   width: max-content;
-  animation: skills-scroll 60s linear infinite;
+  animation: skills-scroll var(--motion-marquee) linear infinite;
 }
 
 .skills-strip:hover .skills-track,
 .skills-strip:focus-visible .skills-track,
-[data-paused="true"] .skills-track {
+[data-paused="true"] .skills-track,
+[data-offscreen] .skills-track {
   animation-play-state: paused;
 }
 
-/* A slow pulse on status dots. */
+/* A slow pulse on status dots, once their block has arrived. */
 @keyframes trace-pulse {
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
   50% {
-    opacity: 1;
-    transform: scale(1.5);
+    opacity: 0.45;
+    transform: scale(0.8);
   }
 }
 
-.trace-dot {
-  animation: trace-pulse 4s ease-in-out infinite;
+.row-reveal[data-play="done"] .trace-dot {
+  animation: trace-pulse var(--motion-pulse) var(--motion-change) infinite;
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+/* The top of a page arrives while it loads, without waiting for scripts. --i sets the order. */
+.enter {
+  animation: fade-up var(--motion-slow) calc(var(--i, 0) * var(--motion-stagger)) var(--motion-enter) backwards;
+}
+
+/* Small things that open: tooltips, the menu, previews. */
+.appear {
+  animation: fade-in var(--motion-fast) var(--motion-change);
+}
+
+/* Crossfade between texts that share one place: the old one leaves, then the new one rises in. */
+.swap {
+  opacity: 0;
+  transform: translateY(var(--motion-rise));
+  transition: opacity var(--motion-fast) var(--motion-change), transform 0s var(--motion-fast);
+  &.is-active {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--motion-base) var(--motion-enter), transform var(--motion-base) var(--motion-enter);
+    transition-delay: calc(var(--motion-fast) + var(--i, 0) * var(--motion-stagger));
+  }
+}
+
+/* A screenshot taller than its frame scrolls to its end while its card is hovered or focused. */
+.shot {
+  container-type: size;
+}
+
+.shot-tall {
+  width: 100%;
+  height: auto;
+  transition: transform var(--motion-slow) var(--motion-enter);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shot-trigger:is(:focus-visible, :has(:focus-visible)) .shot-tall,
+  .carousel:has([data-details] :focus-visible) .is-active .shot-tall {
+    transform: translateY(calc(100cqh - 100%));
+    transition: transform var(--scroll-time) var(--motion-change);
+  }
+  @media (hover: hover) {
+    .shot-trigger:hover .shot-tall {
+      transform: translateY(calc(100cqh - 100%));
+      transition: transform var(--scroll-time) var(--motion-change);
+    }
   }
 }
 
@@ -277,7 +340,7 @@ h3 {
 }
 
 .line-reveal[data-play="run"] :is([data-word], [data-card]) {
-  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: fade-up var(--motion-slow) var(--motion-enter) backwards;
 }
 
 @keyframes fade-in {
@@ -329,7 +392,7 @@ h3 {
   stroke: var(--accent);
   stroke-linecap: round;
   stroke-dasharray: 0.001 2;
-  animation: dot-rest 6s linear infinite backwards;
+  animation: dot-rest var(--motion-flow) var(--motion-change) infinite backwards;
 }
 
 [data-play="done"] .arch-dots {
@@ -338,7 +401,8 @@ h3 {
 
 /* Out of view, or stopped with the hero's pause button. */
 [data-offscreen] .arch-dots,
-.hero-stage[data-paused="true"] ~ #about :is(.arch-dots, .trace-dot) {
+[data-offscreen] .trace-dot,
+body:has(.hero-stage[data-paused="true"]) :is(.arch-dots, .trace-dot) {
   animation-play-state: paused;
 }
 
@@ -363,17 +427,17 @@ h3 {
 
 /* Architecture diagram. Technologies glide to their place, then the lines draw in. */
 .arch-place {
-  transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1), top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: left var(--motion-slow) var(--motion-enter), top var(--motion-slow) var(--motion-enter);
 }
 
 .architecture:not([data-play="wait"]) :is(.arch-place, .arch-title) {
-  animation: fade-in 0.35s backwards;
+  animation: fade-in var(--motion-base) var(--motion-change) backwards;
 }
 
 .arch-node {
   border-color: var(--node-line);
   color: var(--node-text);
-  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+  transition-property: opacity, color, border-color;
   &.is-main {
     border-color: var(--muted);
     color: var(--fg);
@@ -400,7 +464,7 @@ h3 {
   fill: none;
   stroke-width: 1.25;
   stroke: var(--stroke);
-  transition: stroke 0.2s, opacity 0.2s;
+  transition: stroke var(--motion-fast) var(--motion-change), opacity var(--motion-fast) var(--motion-change);
   &.is-deploy,
   &.is-tool {
     --stroke: var(--support-line);
@@ -435,11 +499,11 @@ h3 {
 
 .architecture:not([data-play="wait"]) .arch-link :is(.arch-end, .arch-text),
 .architecture:not([data-play="wait"]) :is(.is-deploy, .is-tool) .arch-line {
-  animation: fade-in 0.25s 0.75s backwards;
+  animation: fade-in var(--motion-base) calc(var(--motion-slow) * 2) var(--motion-change) backwards;
 }
 
 .architecture:not([data-play="wait"]) :is(.is-request, .is-foundation) .arch-line[pathLength] {
-  animation: line-draw 0.45s 0.4s ease-out backwards;
+  animation: line-draw var(--motion-slow) var(--motion-slow) var(--motion-enter) backwards;
 }
 
 .architecture[data-play="wait"] svg .arch-link {
@@ -448,10 +512,16 @@ h3 {
 
 .arch-dots.is-lit {
   animation-name: dot-travel;
+  animation-duration: calc(var(--motion-travel) / 2);
+}
+
+/* Sent once when the whole diagram is ready. */
+.arch-dots.is-journey {
+  animation: dot-travel var(--motion-travel) var(--motion-change) both;
 }
 
 .arch-details {
-  animation: fade-in 0.3s;
+  animation: fade-up var(--motion-base) var(--motion-enter);
 }
 
 /* A box in a blueprint diagram. */
@@ -503,19 +573,13 @@ h3 {
   }
 }
 
-@keyframes commit-land {
-  from {
-    scale: 0;
-  }
-}
-
 @keyframes commit-pulse {
   from {
     opacity: 0.8;
   }
   to {
     opacity: 0;
-    scale: 3.2;
+    scale: 2;
   }
 }
 
@@ -525,10 +589,10 @@ h3 {
 
 .commit-history[data-play="run"] {
   .commit-lanes {
-    animation: commit-draw 0.2s calc(var(--age) * 0.2s) linear backwards;
+    animation: commit-draw var(--motion-slow) calc(var(--age) * var(--motion-fast)) var(--motion-enter) backwards;
   }
   .commit-node {
-    animation: commit-land 0.3s calc(var(--age) * 0.2s + 0.12s) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: fade-in var(--motion-base) calc((var(--age) + 1) * var(--motion-fast)) var(--motion-change) backwards;
   }
   .commit-node.is-current::after {
     content: "";
@@ -537,14 +601,14 @@ h3 {
     border: 1.5px solid var(--trace-green);
     border-radius: 50%;
     opacity: 0;
-    animation: commit-pulse 0.7s calc(var(--age) * 0.2s + 0.3s) ease-out;
+    animation: commit-pulse var(--motion-slow) calc((var(--age) + 3) * var(--motion-fast)) var(--motion-enter);
   }
 }
 
 /* Plain rows in Contact. */
 .row {
   border-bottom: 1px solid var(--wire);
-  transition: border-color 0.2s;
+  transition: border-color var(--motion-fast) var(--motion-change);
   &:hover,
   &:has(:focus-visible) {
     border-color: var(--fg);
@@ -556,12 +620,21 @@ h3 {
 }
 
 .row-reveal[data-play="run"] [data-row] {
-  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: fade-up var(--motion-slow) var(--motion-enter) backwards;
 }
 
 /* GitHub heatmap */
 .heatmap {
   display: grid;
+}
+
+/* Week by week. The whole sweep takes twice an entrance, however many weeks there are. */
+.heatmap-reveal[data-play="wait"] [data-day] {
+  opacity: 0;
+}
+
+.heatmap-reveal[data-play="run"] [data-day] {
+  animation: fade-in var(--motion-base) calc(var(--week) * var(--motion-slow) * 2) var(--motion-change) backwards;
 }
 
 .heatmap [data-day] {
@@ -590,7 +663,28 @@ h3 {
   --fill: 100%;
 }
 
-/* Contact form fields: only an underline, which turns blue and thicker on focus. */
+/* Contact form fields: only an underline, over which a thicker blue one is drawn on focus. */
+.field-line {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-slow) var(--motion-enter);
+    pointer-events: none;
+  }
+  &:has(:focus-visible)::after {
+    transform: none;
+  }
+  &:has([aria-invalid])::after {
+    background: var(--danger);
+  }
+}
+
 .field {
   display: block;
   width: 100%;
@@ -599,22 +693,25 @@ h3 {
   border-radius: 0;
   background: transparent;
   padding: 0.5rem 0;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--motion-fast) var(--motion-change);
   &[aria-invalid] {
     border-color: var(--danger);
   }
   &:focus-visible {
     outline: 2px solid transparent; /* shown in high contrast mode */
-    border-color: var(--accent);
-    box-shadow: 0 1px 0 var(--accent);
   }
+}
+
+.btn.is-error {
+  background: var(--danger);
+  color: var(--bg);
 }
 
 .toast {
   --tone: var(--green);
   border-color: color-mix(in srgb, var(--tone) 60%, var(--bg));
   box-shadow: 0 0.5rem 1.5rem -0.75rem rgb(0 0 0 / 0.4);
-  animation: fade-up 0.25s ease-out;
+  animation: fade-up var(--motion-base) var(--motion-enter);
   &.is-error {
     --tone: var(--danger);
   }
@@ -643,11 +740,14 @@ h3 {
   position: relative;
   grid-area: 1 / 1;
   width: var(--card);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+  transition: transform var(--motion-slow) var(--motion-enter), opacity var(--motion-slow) var(--motion-change);
 }
 
 .carousel-card {
-  transition: opacity 0.5s, border-color 0.5s, box-shadow 0.5s;
+  transition: opacity var(--motion-slow) var(--motion-change), box-shadow var(--motion-slow) var(--motion-change), border-color var(--motion-fast) var(--motion-change);
+  .carousel-slide:hover &:not(.is-active) {
+    border-color: var(--wire-strong);
+  }
   &.is-active {
     border-color: var(--accent);
     box-shadow: 0 1.5rem 3.5rem -1.5rem rgb(0 0 0 / 0.4);
@@ -657,18 +757,12 @@ h3 {
 /* The centre card's edge is at 50%, the right card starts at --step - 41% (half of its 82% size). */
 .carousel-name {
   transform: translateX(calc(max(0%, (91% - var(--step)) / 0.82) * var(--right)));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-slow) var(--motion-enter);
 }
 
 .carousel-details {
   grid-area: 1 / 1;
   width: var(--card);
-  opacity: 0;
-  transition: opacity 0.15s;
-  &.is-active {
-    opacity: 1;
-    transition: opacity 0.35s 0.3s;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -37,7 +37,7 @@ export function CertificateLedger({ certificates }: { certificates: Certificate[
           <div
             id={`certificate-${i}`}
             hidden={open !== i}
-            className="node-box is-strong relative col-span-full mb-4 aspect-[7/5] w-full max-w-sm overflow-hidden lg:absolute lg:top-full lg:right-28 lg:z-10 lg:mb-0 lg:w-80"
+            className="appear node-box is-strong relative col-span-full mb-4 aspect-[7/5] w-full max-w-sm overflow-hidden lg:absolute lg:top-full lg:right-28 lg:z-10 lg:mb-0 lg:w-80"
           >
             {open === i && <Image src={image} alt={`${title} certificate from ${issuer}`} fill sizes="24rem" className="object-contain p-2" />}
           </div>
