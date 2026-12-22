@@ -19,14 +19,15 @@ export const site = {
 
 export const hasCv = process.env.NEXT_PUBLIC_HAS_CV === "true";
 
-export const about = {
-  intro:
-    "Hi, I'm Anjula, a Computer Science undergraduate at the University of Jaffna, currently living in Gampaha, Sri Lanka. I build full-stack web apps, from responsive interfaces to secure APIs and admin dashboards.",
-  university: "University of Jaffna",
-  degree: "Computer Science undergraduate",
-  locationNote: "Currently living here",
-  growing: "DevOps: CI/CD and deployments",
-};
+export const details: { label: string; value: string; href?: string }[] = [
+  { label: "Location", value: site.location },
+  { label: "Education", value: "University of Jaffna" },
+  { label: "Degree", value: "BSc (Hons) in Computer Science" },
+  { label: "Expected graduation", value: "2027" },
+  { label: "Current focus", value: "Full-stack development" },
+  { label: "Currently learning", value: "DevOps, CI/CD and deployments" },
+  { label: "Availability", value: site.availability, href: "/#contact" },
+];
 
 export const facts = [
   "Computer Science undergraduate",

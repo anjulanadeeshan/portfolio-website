@@ -1,7 +1,7 @@
 import {
-  siDocker, siExpress, siFigma, siGit, siGithubactions, siHtml5, siJavascript, siLaravel, siLinux, siMongodb,
-  siMysql, siNestjs, siNetlify, siNextdotjs, siNodedotjs, siPhp, siPostgresql, siPrisma, siReact, siTailwindcss,
-  siTypescript, siVercel,
+  siBrevo, siCloudinary, siCss, siDocker, siExpress, siFigma, siGit, siGithubactions, siHtml5, siJavascript, siLaravel, siLinux, siMongodb,
+  siMysql, siNestjs, siNetlify, siNextdotjs, siNginx, siNodedotjs, siPhp, siPostgresql, siPrisma, siReact, siTailwindcss,
+  siTypescript, siVercel, siWhatsapp,
 } from "simple-icons";
 
 const icons: Record<string, { path: string }> = {
@@ -10,6 +10,7 @@ const icons: Record<string, { path: string }> = {
   NestJS: siNestjs, PHP: siPhp, PostgreSQL: siPostgresql, MySQL: siMysql, MongoDB: siMongodb, Prisma: siPrisma,
   Docker: siDocker, "GitHub Actions": siGithubactions, Linux: siLinux, Git: siGit, Netlify: siNetlify,
   Vercel: siVercel, Figma: siFigma,
+  HTML: siHtml5, CSS: siCss, Cloudinary: siCloudinary, Nginx: siNginx, Brevo: siBrevo, WhatsApp: siWhatsapp,
 };
 
 type Props = { name: string; size?: number; withId?: boolean };

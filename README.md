@@ -22,7 +22,7 @@ If Windows Application Control blocks Next's native compiler, the npm scripts sw
 | Name, links, photo | `content/site.ts` |
 | Projects | `content/projects.ts`, plus `content/case-studies/<slug>.mdx` and `public/projects/<slug>/` |
 | Timeline | `content/experience.ts` |
-| Tech stack | `content/skills.ts` |
+| Tech stack | `content/skills.ts` (skills strip) and `content/stack.ts` (architecture diagrams) |
 | CV | replace `public/cv/Anjula-Nadeeshan-CV.pdf` and rebuild |
 
 The CV buttons stay hidden until that PDF exists. `/cv.pdf` is the short link to it. Keep the home address and ID numbers out of the file.

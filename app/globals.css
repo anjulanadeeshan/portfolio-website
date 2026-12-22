@@ -258,9 +258,9 @@ h3 {
   animation: fade-up 0.5s ease-out;
 }
 
-/* About section. The entrance states are set by usePlayOnce. */
+/* Entrance states, set by usePlayOnce. */
 .line-reveal[data-play="wait"] :is([data-word], [data-card]),
-.stack-graph[data-play="wait"] .stack-node {
+.architecture[data-play="wait"] :is(.arch-place, .arch-title) {
   opacity: 0;
 }
 
@@ -268,15 +268,6 @@ h3 {
   animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.bento-card {
-  transition: translate 0.2s ease-out, border-color 0.2s;
-  &:hover {
-    translate: 0 -3px;
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  }
-}
-
-/* Stack graph: lines draw in, chips appear as their line arrives, then dots travel along the lines. */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -294,39 +285,8 @@ h3 {
   }
 }
 
-/* Only the content fades, so the solid background keeps lines from showing through a faded chip. */
-.stack-node > * {
-  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.stack-node.is-dim > * {
-  opacity: 0.3;
-}
-
-.stack-graph[data-play="run"] .stack-node {
-  animation: fade-in 0.3s ease-out backwards;
-}
-
-.stack-line {
-  stroke: color-mix(in srgb, var(--muted) 50%, var(--bg));
-  transition: stroke 0.2s, opacity 0.2s;
-  &.is-lit {
-    stroke: color-mix(in srgb, var(--trace) 75%, var(--fg));
-    stroke-width: 1.5;
-  }
-}
-
-.stack-graph[data-play="wait"] .stack-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.stack-graph[data-play="run"] .stack-line {
-  animation: line-draw linear backwards;
-}
-
-/* The dot is a dash of almost no length with round ends, moved along the line by its offset. */
-@keyframes pulse-travel {
+/* A moving dot is a dash of almost no length with round ends, moved along the line by its offset. */
+@keyframes dot-travel {
   from {
     stroke-dashoffset: 0;
   }
@@ -335,39 +295,151 @@ h3 {
   }
 }
 
-@keyframes pulse-rest {
+@keyframes dot-rest {
   0% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-  35% {
+  40% {
     stroke-dashoffset: -1;
     opacity: 1;
   }
-  35.1%,
+  40.1%,
   100% {
     stroke-dashoffset: -1;
     opacity: 0;
   }
 }
 
-.stack-pulse {
+.arch-dots {
   display: none;
+  fill: none;
   stroke: var(--accent);
   stroke-linecap: round;
   stroke-dasharray: 0.001 2;
-  animation: pulse-rest linear infinite backwards;
-  &.is-lit {
-    animation-name: pulse-travel;
-  }
+  animation: dot-rest 6s linear infinite backwards;
 }
 
-.stack-graph[data-play="done"] .stack-pulse {
+[data-play="done"] .arch-dots {
   display: inline;
 }
 
-.stack-graph[data-offscreen] .stack-pulse {
+/* Out of view, or stopped with the hero's pause button. */
+[data-offscreen] .arch-dots,
+.hero-stage[data-paused="true"] ~ #about :is(.arch-dots, .trace-dot) {
   animation-play-state: paused;
+}
+
+/* Light surfaces swallow thin grey lines, so the light theme draws the diagram stronger. */
+.architecture {
+  --node-text: color-mix(in srgb, var(--fg) 85%, var(--bg));
+  --node-line: color-mix(in srgb, var(--muted) 65%, var(--bg));
+  --request-line: color-mix(in srgb, var(--fg) 75%, var(--bg));
+  --support-line: color-mix(in srgb, var(--muted) 80%, var(--bg));
+  --dim-node: 0.6;
+  --dim-line: 0.5;
+}
+
+.dark .architecture {
+  --node-text: var(--muted);
+  --node-line: var(--line-strong);
+  --request-line: color-mix(in srgb, var(--muted) 65%, var(--bg));
+  --support-line: color-mix(in srgb, var(--muted) 42%, var(--bg));
+  --dim-node: 0.4;
+  --dim-line: 0.35;
+}
+
+/* Architecture diagram. Technologies glide to their place, then the lines draw in. */
+.arch-place {
+  transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1), top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.architecture:not([data-play="wait"]) :is(.arch-place, .arch-title) {
+  animation: fade-in 0.35s backwards;
+}
+
+.arch-node {
+  border-color: var(--node-line);
+  color: var(--node-text);
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+  &.is-main {
+    border-color: var(--muted);
+    color: var(--fg);
+  }
+  &.is-mine {
+    border-left: 3px solid var(--accent);
+  }
+  &.is-lit {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--bg));
+    color: var(--fg);
+  }
+  &:hover,
+  &.is-selected {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  &.is-dim {
+    opacity: var(--dim-node);
+  }
+}
+
+.arch-link {
+  --stroke: var(--request-line);
+  fill: none;
+  stroke-width: 1.25;
+  stroke: var(--stroke);
+  transition: stroke 0.2s, opacity 0.2s;
+  &.is-deploy,
+  &.is-tool {
+    --stroke: var(--support-line);
+  }
+  &.is-deploy {
+    stroke-dasharray: 5 4;
+  }
+  &.is-tool {
+    stroke-dasharray: 1.5 4;
+  }
+  &.is-foundation {
+    --stroke: var(--support-line);
+  }
+  &.is-lit {
+    --stroke: var(--accent);
+  }
+  &.is-dim {
+    opacity: var(--dim-line);
+  }
+}
+
+.arch-end {
+  stroke-dasharray: none;
+}
+
+.arch-text {
+  fill: var(--muted);
+  stroke: none;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.architecture:not([data-play="wait"]) .arch-link :is(.arch-end, .arch-text),
+.architecture:not([data-play="wait"]) :is(.is-deploy, .is-tool) .arch-line {
+  animation: fade-in 0.25s 0.75s backwards;
+}
+
+.architecture:not([data-play="wait"]) :is(.is-request, .is-foundation) .arch-line[pathLength] {
+  animation: line-draw 0.45s 0.4s ease-out backwards;
+}
+
+.architecture[data-play="wait"] svg .arch-link {
+  opacity: 0;
+}
+
+.arch-dots.is-lit {
+  animation-name: dot-travel;
+}
+
+.arch-details {
+  animation: fade-in 0.3s;
 }
 
 /* Project carousel. --card is the centre card's width, --step the distance to the next card in percent of it. */
@@ -417,11 +489,8 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack-graph .stack-pulse {
+  .arch-dots {
     display: none !important;
-  }
-  .bento-card:hover {
-    translate: none;
   }
   html {
     scroll-behavior: auto;
