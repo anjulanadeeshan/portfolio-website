@@ -1,6 +1,9 @@
+import { ArrowUpRight } from "lucide-react";
 import { site } from "@/content/site";
 import { getGitHubActivity } from "@/lib/github";
-import { Section } from "../Section";
+import { BlueprintSection } from "../BlueprintSection";
+import { ContributionHeatmap } from "../ContributionHeatmap";
+import { NodeBox } from "../NodeBox";
 
 // Cuts at a word boundary so a description never ends mid-word.
 function shorten(text: string, max = 90) {
@@ -11,27 +14,39 @@ function shorten(text: string, max = 90) {
 export async function GitHub() {
   const data = await getGitHubActivity();
   if (!data) return null;
+  const { contributions, repoCount, languages, latest } = data;
   return (
-    <Section id="github" label="github" title="GitHub activity">
-      <p className="font-heading text-xl font-light">
-        {data.contributions !== null && `${data.contributions} contributions in the last year · `}
-        {data.repoCount} public repositories
-      </p>
-      <p className="mt-2 text-sm text-muted">
-        Most used languages, by repository: {data.languages.map(([l, n]) => `${l} (${n})`).join(", ")}
-      </p>
-      <ul className="mt-6 grid gap-4 md:grid-cols-3">
-        {data.latest.map((r) => (
-          <li key={r.name} className="card p-5 transition hover:border-line-strong">
-            <a href={r.html_url} className="font-medium text-accent">{r.name}</a>
-            <p className="mt-2 text-sm text-muted">{shorten(r.description ?? "No description")}</p>
-            <p className="mt-3 font-mono text-xs text-muted">{r.language}</p>
+    <BlueprintSection id="github" label="GitHub" title="What I'm shipping." references={["AA1", "AA8", "AC1", "AC8"]}>
+      <div className={`mt-8 grid gap-x-14 gap-y-10 ${contributions ? "lg:grid-cols-[minmax(0,39.75rem)_1fr]" : ""}`}>
+        {contributions && <ContributionHeatmap {...contributions} />}
+        <div>
+          <p className="text-xl font-light">{repoCount} public repositories</p>
+          <h3 className="mt-5 text-xs tracking-normal text-muted"><span className="font-mono">Top languages, by repository</span></h3>
+          <ul className={`mt-2 border-t border-(--wire) text-sm ${contributions ? "" : "sm:grid sm:grid-cols-5"}`}>
+            {languages.map(([language, count]) => (
+              <li key={language} className="flex justify-between gap-3 border-b border-(--wire) py-1.5 sm:pr-3">
+                {language} <span className="font-mono text-xs text-muted">{count}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <h3 className="mt-10 text-xs tracking-normal text-muted"><span className="font-mono">Recently updated</span></h3>
+      <ul className="mt-3 grid gap-3 md:grid-cols-3">
+        {latest.map((r) => (
+          <li key={r.name}>
+            <NodeBox className="flex h-full flex-col p-4">
+              <a href={r.html_url} className="inline-flex min-h-6 items-center font-mono text-sm wrap-anywhere text-accent hover:underline">{r.name}</a>
+              <p className="mt-2 mb-3 text-sm text-muted">{shorten(r.description ?? "No description")}</p>
+              <p className="mt-auto font-mono text-xs text-muted">{r.language}</p>
+            </NodeBox>
           </li>
         ))}
       </ul>
       <p className="mt-6">
-        <a href={`https://github.com/${site.github}`} className="btn btn-outline">View GitHub profile</a>
+        <a href={`https://github.com/${site.github}`} className="btn btn-outline min-h-11 bg-surface">View GitHub profile <ArrowUpRight size={16} aria-hidden /></a>
       </p>
-    </Section>
+    </BlueprintSection>
   );
 }

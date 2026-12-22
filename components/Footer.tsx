@@ -1,36 +1,43 @@
+import { ArrowUp } from "lucide-react";
 import { site } from "@/content/site";
 
-const sections = ["About", "Stack", "Projects", "Experience", "Contact"];
+const facts = [
+  { label: "Name", value: site.name, className: "col-span-2 lg:col-span-1 font-heading text-xl font-light" },
+  { label: "Role", value: site.role },
+  { label: "Location", value: site.location },
+  { label: "Status", value: site.availability, className: "col-span-2 lg:col-span-1", dot: true },
+];
 
+// The title block of the drawing: a table whose rules are the gaps between its cells.
 export function Footer() {
-  const updated = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-  const link = "hover:text-fg";
+  const link = "inline-flex min-h-6 items-center hover:text-accent";
   return (
-    <footer className="border-t border-line text-sm text-muted">
-      <div className="shell grid gap-8 py-10 sm:grid-cols-[1fr_auto] sm:items-center">
-        <div>
-          <p className="text-base font-semibold text-fg">{site.name}</p>
-          <p className="mt-1">{site.role} · {site.location}</p>
-        </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            {sections.map((s) => (
-              <li key={s}>
-                <a className={link} href={`/#${s.toLowerCase()}`}>{s}</a>
-              </li>
+    <footer className="blueprint relative isolate border-t border-line text-sm">
+      <div className="shell py-10 sm:py-14">
+        <div className="grid gap-px border border-(--wire) bg-(--wire) *:bg-bg">
+          <dl className="grid grid-cols-2 gap-px bg-(--wire)! *:bg-bg lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
+            {facts.map(({ label, value, className = "", dot }) => (
+              <div key={label} className={`p-4 ${className}`}>
+                <dt className="font-mono text-xs font-medium tracking-normal text-muted">{label}</dt>
+                <dd className="mt-1.5 flex items-center gap-2">
+                  {dot && <span aria-hidden className="size-2 shrink-0 rounded-full bg-[var(--trace-green)]" />}
+                  {value}
+                </dd>
+              </div>
             ))}
-          </ul>
-        </nav>
-      </div>
-      <div className="shell flex flex-wrap justify-between gap-3 border-t border-line py-5">
-        <p>
-          © {new Date().getFullYear()} {site.name}. Last updated {updated}.
-        </p>
-        <p className="flex gap-4">
-          <a className={link} href={`https://github.com/${site.github}`}>GitHub</a>
-          {site.linkedin && <a className={link} href={site.linkedin}>LinkedIn</a>}
-          <a className={link} href={`mailto:${site.email}`}>Email</a>
-        </p>
+          </dl>
+          <a href="#top" className="group flex min-h-11 items-center justify-between px-4 font-mono text-xs -outline-offset-2 hover:text-accent">
+            Back to top
+            <ArrowUp size={16} aria-hidden className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
+          </a>
+          <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-3 font-mono text-xs text-muted">
+            <p className="inline-flex min-h-6 items-center">© {new Date().getFullYear()} {site.name}</p>
+            <p className="flex gap-5">
+              <a className={link} href={`https://github.com/${site.github}`}>GitHub</a>
+              {site.linkedin && <a className={link} href={site.linkedin}>LinkedIn</a>}
+            </p>
+          </div>
+        </div>
       </div>
     </footer>
   );

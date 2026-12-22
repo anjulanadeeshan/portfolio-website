@@ -20,6 +20,9 @@
   --trace-green: #2aad56;
   --trace-lilac: #ccb9ff;
   --trace-coral: #f06e6d;
+  /* Borders and lines of blueprint diagrams */
+  --wire: color-mix(in srgb, var(--muted) 50%, var(--bg));
+  --wire-strong: color-mix(in srgb, var(--fg) 75%, var(--bg));
 }
 
 .dark {
@@ -33,6 +36,8 @@
   --accent: #5cb8ff;
   --green: #4cc77a;
   --danger: #f28b8a;
+  --wire: color-mix(in srgb, var(--muted) 38%, var(--bg));
+  --wire-strong: color-mix(in srgb, var(--muted) 85%, var(--bg));
 }
 
 @theme inline {
@@ -136,6 +141,17 @@ h3 {
   }
 }
 
+/* Switching themes: the page cross-fades. Older browsers fade the colour variables while .theme-fade is set. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+.theme-fade {
+  transition: 0.25s;
+  transition-property: --bg, --surface, --bg-alt, --fg, --muted, --line, --line-strong, --accent, --green, --danger;
+}
+
 /* The hero is drawn like a blueprint: a fine grid with a stronger line every five cells, fading out downwards. */
 .hero-stage {
   --portrait: min(100%, 21rem);
@@ -166,8 +182,9 @@ h3 {
   mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
 }
 
-.hero-spotlight {
-  position: absolute;
+/* Follows the mouse on every page, behind the content. */
+.spotlight {
+  position: fixed;
   z-index: -1;
   top: -18rem;
   left: -18rem;
@@ -246,16 +263,11 @@ h3 {
   animation: trace-pulse 4s ease-in-out infinite;
 }
 
-/* Plays once when Reveal first scrolls into view. Content is never hidden otherwise. */
 @keyframes fade-up {
   from {
     opacity: 0;
     transform: translateY(12px);
   }
-}
-
-.fade-up {
-  animation: fade-up 0.5s ease-out;
 }
 
 /* Entrance states, set by usePlayOnce. */
@@ -442,6 +454,177 @@ h3 {
   animation: fade-in 0.3s;
 }
 
+/* A box in a blueprint diagram. */
+.node-box {
+  border: 1px solid var(--wire);
+  border-radius: 4px;
+  background: var(--surface);
+  &.is-strong {
+    border-color: var(--wire-strong);
+  }
+}
+
+/* Experience: --x is the branch's place, and small screens have one line. */
+.commit-node,
+.commit-stem {
+  position: absolute;
+  left: 8.5px;
+  @media (width >= 48rem) {
+    left: calc(var(--x) + 0.5px);
+  }
+}
+
+.commit-stem {
+  right: 0;
+  border-top: 1px solid var(--wire);
+}
+
+.commit-node {
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  border: 1.5px solid var(--wire-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  &.is-current {
+    border-color: var(--trace-green);
+    background: var(--trace-green);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--trace-green) 25%, var(--bg));
+  }
+}
+
+/* The lines grow upwards row by row, oldest first, and the current role answers with one pulse. */
+@keyframes commit-draw {
+  from {
+    clip-path: inset(100% -1rem 0);
+  }
+  to {
+    clip-path: inset(0 -1rem);
+  }
+}
+
+@keyframes commit-land {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes commit-pulse {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+
+.commit-history[data-play="wait"] .commit-lanes {
+  clip-path: inset(100% -1rem 0);
+}
+
+.commit-history[data-play="run"] {
+  .commit-lanes {
+    animation: commit-draw 0.2s calc(var(--age) * 0.2s) linear backwards;
+  }
+  .commit-node {
+    animation: commit-land 0.3s calc(var(--age) * 0.2s + 0.12s) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .commit-node.is-current::after {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border: 1.5px solid var(--trace-green);
+    border-radius: 50%;
+    opacity: 0;
+    animation: commit-pulse 0.7s calc(var(--age) * 0.2s + 0.3s) ease-out;
+  }
+}
+
+/* Plain rows in Contact. */
+.row {
+  border-bottom: 1px solid var(--wire);
+  transition: border-color 0.2s;
+  &:hover,
+  &:has(:focus-visible) {
+    border-color: var(--fg);
+  }
+}
+
+.row-reveal[data-play="wait"] [data-row] {
+  opacity: 0;
+}
+
+.row-reveal[data-play="run"] [data-row] {
+  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* GitHub heatmap */
+.heatmap {
+  display: grid;
+}
+
+.heatmap [data-day] {
+  margin: 1px;
+  &:hover,
+  &:focus-visible {
+    outline: 1.5px solid var(--fg);
+    outline-offset: 0;
+  }
+}
+
+:is(.heatmap, .heatmap-legend) [data-level] {
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--accent) var(--fill, 0%), var(--line-strong));
+}
+[data-level="1"] {
+  --fill: 35%;
+}
+[data-level="2"] {
+  --fill: 57%;
+}
+[data-level="3"] {
+  --fill: 78%;
+}
+[data-level="4"] {
+  --fill: 100%;
+}
+
+/* Contact form fields: only an underline, which turns blue and thicker on focus. */
+.field {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--wire-strong);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.5rem 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  &[aria-invalid] {
+    border-color: var(--danger);
+  }
+  &:focus-visible {
+    outline: 2px solid transparent; /* shown in high contrast mode */
+    border-color: var(--accent);
+    box-shadow: 0 1px 0 var(--accent);
+  }
+}
+
+.toast {
+  --tone: var(--green);
+  border-color: color-mix(in srgb, var(--tone) 60%, var(--bg));
+  box-shadow: 0 0.5rem 1.5rem -0.75rem rgb(0 0 0 / 0.4);
+  animation: fade-up 0.25s ease-out;
+  &.is-error {
+    --tone: var(--danger);
+  }
+}
+
+/* An open certificate reaches over the next section. */
+#certificates:has([aria-expanded="true"]) {
+  z-index: 1;
+}
+
 /* Project carousel. --card is the centre card's width, --step the distance to the next card in percent of it. */
 .carousel {
   --card: 85vw;
@@ -501,7 +684,7 @@ h3 {
     animation: none !important;
     transition: none !important;
   }
-  .hero-spotlight,
+  .spotlight,
   .skills-track > [aria-hidden] {
     display: none;
   }

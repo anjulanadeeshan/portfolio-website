@@ -1,34 +1,115 @@
 "use client";
 
-import { useActionState } from "react";
-import { sendMessage, type ContactState } from "@/app/actions/contact";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { sendMessage, type ContactState, type ContactValues } from "@/app/actions/contact";
+import { toast } from "@/lib/toast";
 
-const field = "mt-1 w-full rounded-md border border-line-strong bg-bg px-3 py-2";
+type Name = keyof ContactValues;
+type Errors = Partial<ContactValues>;
+const names: Name[] = ["name", "email", "message"];
+
+// The server checks everything again; this only answers sooner.
+function check(form: HTMLFormElement): Errors {
+  const field = (name: Name) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+  const errors: Errors = {};
+  if (!field("name").value.trim()) errors.name = "Enter your name.";
+  if (!field("email").value.trim() || !field("email").validity.valid) errors.email = "Enter a valid email address.";
+  if (field("message").value.trim().length < 10) errors.message = "Write at least 10 characters.";
+  return errors;
+}
+
+async function send(previous: ContactState, form: FormData): Promise<ContactState> {
+  try {
+    return await sendMessage(previous, form);
+  } catch {
+    const text = (name: Name) => String(form.get(name) ?? "");
+    return {
+      status: "error",
+      code: "NETWORK ERROR",
+      message: "The message could not reach the server. Check your connection and try again.",
+      values: { name: text("name"), email: text("email"), message: text("message") },
+    };
+  }
+}
 
 export function ContactForm() {
-  const [state, action, pending] = useActionState<ContactState, FormData>(sendMessage, { status: "idle" });
+  const form = useRef<HTMLFormElement>(null);
+  const [state, action, pending] = useActionState<ContactState, FormData>(send, { status: "idle" });
+  const [edited, setEdited] = useState<Errors | null>(null); // errors found here, or cleared by typing
+  const [seen, setSeen] = useState<ContactState | null>(null); // the success whose message has closed
+  const errors = edited ?? (pending ? {} : (state.fields ?? {}));
+  const sent = !pending && state.status === "success" && seen !== state;
+
+  useEffect(() => {
+    if (state.status === "idle") return;
+    const { status, code = "", message = "", fields } = state;
+    if (status === "success") {
+      toast({ topic: "contact", code, message, onClose: () => setSeen(state) });
+    } else if (fields) {
+      const first = names.find((name) => fields[name]);
+      if (first) (form.current?.elements.namedItem(first) as HTMLElement | null)?.focus();
+    } else {
+      toast({ topic: "contact", tone: "error", code, message, onRetry: () => form.current?.requestSubmit() });
+    }
+  }, [state]);
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const found = check(e.currentTarget);
+    const first = names.find((name) => found[name]);
+    if (!first) return setEdited(null);
+    e.preventDefault();
+    setEdited(found);
+    (e.currentTarget.elements.namedItem(first) as HTMLElement).focus();
+  };
+
+  const field = (name: Name) => ({
+    id: `contact-${name}`,
+    name,
+    required: true,
+    defaultValue: state.values?.[name],
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `contact-${name}-error` : undefined,
+    onChange: () => errors[name] && setEdited({ ...errors, [name]: undefined }),
+    className: "field",
+  });
+  const label = (name: Name, text: string) => (
+    <label htmlFor={`contact-${name}`} className="block text-sm font-medium">
+      {text}
+    </label>
+  );
+  const error = (name: Name) =>
+    errors[name] && (
+      <p id={`contact-${name}-error`} className="mt-1.5 text-sm text-danger">
+        {errors[name]}
+      </p>
+    );
+
   return (
-    <form action={action} className="card space-y-4 p-6">
-      <label className="block text-sm font-medium">
-        Name
-        <input name="name" required maxLength={80} autoComplete="name" defaultValue={state.values?.name} className={field} />
-      </label>
-      <label className="block text-sm font-medium">
-        Email
-        <input name="email" type="email" required maxLength={120} autoComplete="email" defaultValue={state.values?.email} className={field} />
-      </label>
-      <label className="block text-sm font-medium">
-        Message
-        <textarea name="message" required minLength={10} maxLength={3000} rows={5} defaultValue={state.values?.message} className={field} />
-      </label>
+    <form ref={form} action={action} onSubmit={onSubmit} noValidate aria-label="Send a message" className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div>
+        {label("name", "Name")}
+        <input {...field("name")} maxLength={80} autoComplete="name" />
+        {error("name")}
+      </div>
+      <div>
+        {label("email", "Email")}
+        <input {...field("email")} type="email" maxLength={120} autoComplete="email" />
+        {error("email")}
+      </div>
+      <div className="sm:col-span-2">
+        {label("message", "Message")}
+        <textarea {...field("message")} maxLength={3000} rows={4} />
+        {error("message")}
+      </div>
       {/* Honeypot: hidden from people, filled in by bots. */}
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
-      <button type="submit" disabled={pending} className="btn btn-primary">
-        {pending ? "Sending…" : "Send message"}
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-primary min-h-11 min-w-36 cursor-pointer justify-self-start disabled:cursor-wait disabled:opacity-70 max-sm:w-full"
+      >
+        {pending ? "Sending…" : sent ? "Sent ✓" : "Send message"}
       </button>
-      <p role="status" className={`text-sm ${state.status === "error" ? "text-danger" : "text-green"}`}>
-        {state.message}
-      </p>
     </form>
   );
 }

@@ -4,6 +4,8 @@ import { DM_Sans, IBM_Plex_Mono, Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { Spotlight } from "@/components/Spotlight";
+import { Toaster } from "@/components/Toaster";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -22,11 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable} ${heading.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
+          <Spotlight />
           <Navbar />
           <main id="main">{children}</main>
           <Footer />
+          <Toaster />
         </ThemeProvider>
         <Analytics />
       </body>

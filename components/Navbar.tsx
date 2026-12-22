@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
+import { LogoDot } from "./LogoDot";
+import { NavCvButton } from "./NavCvButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 // label, link, id of the home page section it highlights
@@ -41,12 +43,26 @@ function useActiveSection() {
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
+  const pathname = usePathname();
+
+  // On the home page the link would only change the address, so scroll to the hero ourselves.
+  const goHome = (e: React.MouseEvent) => {
+    setOpen(false);
+    if (pathname !== "/" || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    window.history.replaceState(null, "", "/");
+    window.scrollTo({ top: 0 });
+  };
+
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
       <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="inline-flex min-h-11 items-center font-mono text-lg font-medium" aria-label={`AN. ${site.name}, home`}>
-          AN<span className="text-signal">.</span>
-        </Link>
+        <div className="flex items-center font-mono text-lg font-medium">
+          <Link href="/" onClick={goHome} className="-ml-2 inline-flex min-h-11 items-center pl-2" aria-label={`AN, ${site.name}, home`}>
+            AN
+          </Link>
+          <LogoDot onClick={() => setOpen(false)} />
+        </div>
         <ul className="hidden gap-1 text-sm md:flex">
           {links.map(([label, href, id]) => (
             <li key={href}>
@@ -60,7 +76,8 @@ export function Navbar() {
             </li>
           ))}
         </ul>
-        <div className="-mr-3 flex items-center md:mr-0">
+        <div className="relative -mr-3 flex items-center md:mr-0">
+          <NavCvButton />
           <ThemeToggle />
           <button
             type="button"

@@ -1,39 +1,10 @@
-import { experience } from "@/content/experience";
-import { Reveal } from "../Reveal";
-import { Section } from "../Section";
+import { BlueprintSection } from "../BlueprintSection";
+import { CommitGraph } from "../CommitGraph";
 
 export function Experience() {
   return (
-    <Section id="experience" label="path" title="Experience and leadership" alt>
-      <ol>
-        {experience.map((e) => {
-          const current = e.period?.endsWith("present");
-          return (
-            <li key={e.title + e.place} className="group grid gap-x-8 md:grid-cols-[11rem_1fr]">
-              <p className="hidden pt-5 text-right font-mono text-sm text-muted md:block">{e.period}</p>
-              <div className="relative border-l border-line pb-5 pl-6 group-last:pb-0">
-                <span
-                  aria-hidden
-                  className={`absolute top-6 -left-[7px] size-3.5 rounded-full border-2 ${current ? "border-[var(--trace-green)] bg-[var(--trace-green)]" : "border-line-strong bg-bg-alt"}`}
-                />
-                <Reveal>
-                  <div className="card p-5">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h3 className="text-lg font-medium">{e.title}</h3>
-                      {current && (
-                        <span className="chip text-green">Current</span>
-                      )}
-                    </div>
-                    <p className="text-sm font-medium">{e.place}</p>
-                    <p className="font-mono text-xs text-muted md:hidden">{e.period}</p>
-                    <p className="mt-2 text-sm text-muted">{e.description}</p>
-                  </div>
-                </Reveal>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </Section>
+    <BlueprintSection id="experience" label="Experience" title="Where I've worked." references={["U1", "U8", "W1", "W8"]}>
+      <CommitGraph />
+    </BlueprintSection>
   );
 }

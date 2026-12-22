@@ -7,7 +7,7 @@ const all = [...mainTools, ...skills.flatMap(({ items }) => items)];
 // hidden from screen readers. With reduced motion there is one still list that scrolls by hand.
 export function SkillsStrip() {
   return (
-    <div role="region" aria-label="Skills" tabIndex={0} className="skills-strip border-t border-line bg-bg -outline-offset-2">
+    <div role="region" aria-label="Skills" tabIndex={0} className="skills-strip border-t border-line -outline-offset-2">
       <div className="skills-fade">
         <div className="skills-track">
           {[TechIcon, TechIconCopy].map((Icon, copy) => (

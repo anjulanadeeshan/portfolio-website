@@ -22,6 +22,7 @@ If Windows Application Control blocks Next's native compiler, the npm scripts sw
 | Name, links, photo | `content/site.ts` |
 | Projects | `content/projects.ts`, plus `content/case-studies/<slug>.mdx` and `public/projects/<slug>/` |
 | Timeline | `content/experience.ts` |
+| Certificates | `content/certificates.ts` (the section is hidden while the list is empty) |
 | Tech stack | `content/skills.ts` (skills strip) and `content/stack.ts` (architecture diagrams) |
 | CV | replace `public/cv/Anjula-Nadeeshan-CV.pdf` and rebuild |
 
