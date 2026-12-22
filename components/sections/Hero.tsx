@@ -1,17 +1,10 @@
 import { Code, Mail, Users } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
+import { AsciiPortrait } from "../AsciiPortrait";
 import { AvailabilityBadge } from "../AvailabilityBadge";
 import { HeroTrace } from "../HeroTrace";
 import { DownloadCvButton } from "../DownloadCvButton";
-
-// Back and front layers of the mockup, using each project's first screenshot.
-const layers = [
-  { slug: "syncflow", position: "w-[88%]" },
-  { slug: "loomora", position: "relative -mt-[22%] ml-auto w-[68%]" },
-];
 
 export function Hero() {
   return (
@@ -45,38 +38,7 @@ export function Hero() {
             </a>
           </p>
         </div>
-        <div className="mx-auto w-full max-w-xl">
-          {layers.map(({ slug, position }, index) => {
-            const project = getProject(slug);
-            const image = project?.images[0];
-            if (!project || !image) return null;
-            return (
-              <Link
-                key={slug}
-                href={`/projects/${slug}`}
-                className={`block overflow-hidden rounded-xl border border-line-strong bg-surface transition-colors hover:border-muted ${position}`}
-              >
-                <span className="flex items-center gap-1.5 border-b border-line px-3 py-2">
-                  <span aria-hidden className="size-2 rounded-full bg-line-strong" />
-                  <span aria-hidden className="size-2 rounded-full bg-line-strong" />
-                  <span aria-hidden className="size-2 rounded-full bg-line-strong" />
-                  <span className="ml-2 font-mono text-xs text-muted">{project.title}</span>
-                </span>
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 1024px) 480px, 90vw"
-                  // The back screenshot is the largest thing on a phone screen, so it goes first.
-                  loading="eager"
-                  fetchPriority={index === 0 ? "high" : "low"}
-                  className="h-auto w-full"
-                />
-              </Link>
-            );
-          })}
-        </div>
+        <AsciiPortrait label={`Portrait of ${site.name} drawn with text characters`} className="mx-auto w-full max-w-sm lg:max-w-lg" />
       </section>
     </div>
   );
