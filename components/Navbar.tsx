@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
-import { DownloadCvButton } from "./DownloadCvButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 // label, link, id of the home page section it highlights
@@ -45,7 +44,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
       <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="font-mono font-medium" aria-label={`AN. ${site.name}, home`}>
+        <Link href="/" className="inline-flex min-h-11 items-center font-mono text-lg font-medium" aria-label={`AN. ${site.name}, home`}>
           AN<span className="text-signal">.</span>
         </Link>
         <ul className="hidden gap-1 text-sm md:flex">
@@ -61,12 +60,11 @@ export function Navbar() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2">
-          <DownloadCvButton placement="navbar" />
+        <div className="-mr-3 flex items-center md:mr-0">
           <ThemeToggle />
           <button
             type="button"
-            className="rounded-md p-2 hover:bg-bg-alt md:hidden"
+            className="grid size-11 place-items-center rounded-md text-muted hover:bg-bg-alt hover:text-fg md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label="Menu"

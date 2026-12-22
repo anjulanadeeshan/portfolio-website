@@ -161,6 +161,11 @@ h3 {
   mask-image: linear-gradient(#000 35%, transparent 95%);
 }
 
+/* For sections between others: the grid fades in at the top the same way it fades out at the bottom. */
+.blueprint-tall::before {
+  mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
+}
+
 .hero-spotlight {
   position: absolute;
   z-index: -1;
@@ -253,7 +258,171 @@ h3 {
   animation: fade-up 0.5s ease-out;
 }
 
+/* About section. The entrance states are set by usePlayOnce. */
+.line-reveal[data-play="wait"] :is([data-word], [data-card]),
+.stack-graph[data-play="wait"] .stack-node {
+  opacity: 0;
+}
+
+.line-reveal[data-play="run"] :is([data-word], [data-card]) {
+  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.bento-card {
+  transition: translate 0.2s ease-out, border-color 0.2s;
+  &:hover {
+    translate: 0 -3px;
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  }
+}
+
+/* Stack graph: lines draw in, chips appear as their line arrives, then dots travel along the lines. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes line-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Only the content fades, so the solid background keeps lines from showing through a faded chip. */
+.stack-node > * {
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.stack-node.is-dim > * {
+  opacity: 0.3;
+}
+
+.stack-graph[data-play="run"] .stack-node {
+  animation: fade-in 0.3s ease-out backwards;
+}
+
+.stack-line {
+  stroke: color-mix(in srgb, var(--muted) 50%, var(--bg));
+  transition: stroke 0.2s, opacity 0.2s;
+  &.is-lit {
+    stroke: color-mix(in srgb, var(--trace) 75%, var(--fg));
+    stroke-width: 1.5;
+  }
+}
+
+.stack-graph[data-play="wait"] .stack-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.stack-graph[data-play="run"] .stack-line {
+  animation: line-draw linear backwards;
+}
+
+/* The dot is a dash of almost no length with round ends, moved along the line by its offset. */
+@keyframes pulse-travel {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes pulse-rest {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  35% {
+    stroke-dashoffset: -1;
+    opacity: 1;
+  }
+  35.1%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+.stack-pulse {
+  display: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 0.001 2;
+  animation: pulse-rest linear infinite backwards;
+  &.is-lit {
+    animation-name: pulse-travel;
+  }
+}
+
+.stack-graph[data-play="done"] .stack-pulse {
+  display: inline;
+}
+
+.stack-graph[data-offscreen] .stack-pulse {
+  animation-play-state: paused;
+}
+
+/* Project carousel. --card is the centre card's width, --step the distance to the next card in percent of it. */
+.carousel {
+  --card: 85vw;
+  --step: 94%;
+  @media (width >= 40rem) {
+    --card: 68vw;
+    --step: 72%;
+  }
+  @media (width >= 64rem) {
+    --card: min(60vw, 40rem);
+    --step: 66%;
+  }
+}
+
+.carousel-slide {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--card);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+}
+
+.carousel-card {
+  transition: opacity 0.5s, border-color 0.5s, box-shadow 0.5s;
+  &.is-active {
+    border-color: var(--accent);
+    box-shadow: 0 1.5rem 3.5rem -1.5rem rgb(0 0 0 / 0.4);
+  }
+}
+
+/* The centre card's edge is at 50%, the right card starts at --step - 41% (half of its 82% size). */
+.carousel-name {
+  transform: translateX(calc(max(0%, (91% - var(--step)) / 0.82) * var(--right)));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-details {
+  grid-area: 1 / 1;
+  width: var(--card);
+  opacity: 0;
+  transition: opacity 0.15s;
+  &.is-active {
+    opacity: 1;
+    transition: opacity 0.35s 0.3s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .stack-graph .stack-pulse {
+    display: none !important;
+  }
+  .bento-card:hover {
+    translate: none;
+  }
   html {
     scroll-behavior: auto;
   }

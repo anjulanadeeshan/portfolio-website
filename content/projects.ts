@@ -21,6 +21,7 @@ const shot = (slug: string, name: string, alt: string, width = 1440, height = 90
 });
 
 // TODO(Anjula): where you have a real result (users, bookings, time saved), use it as the highlight.
+// The home page carousel starts with the first project and follows this order.
 export const projects: Project[] = [
   {
     slug: "syncflow",
@@ -53,16 +54,22 @@ export const projects: Project[] = [
     year: 2026,
   },
   {
-    slug: "warehouse-management-system",
-    title: "Warehouse Management System",
-    summary: "Stock, suppliers, invoices and point of sale, built by a team.",
-    stack: ["React", "TypeScript", "Laravel", "PHP"],
-    role: "Frontend developer in a team",
-    highlight: "I built the cashier POS terminal and its role guards.",
+    slug: "coolcodex",
+    title: "CoolCodex",
+    summary: "Website for a software company building POS, ERP, mobile and cloud solutions for tourism and hospitality businesses.",
+    stack: ["React", "Tailwind CSS"],
+    role: "Designer and developer",
+    highlight: "I designed and built it, and it is live for the company.",
     featured: true,
-    status: "in-progress",
-    links: { repo: "https://github.com/NirmalFdo183/WMS-Frontend", caseStudy: true },
-    images: [shot("wms", "dashboard", "Warehouse dashboard with delivery and dispatch figures", 1440, 933)],
+    status: "live",
+    // TODO(Anjula): add repo: "https://github.com/..." here to show a Code button.
+    links: { live: "https://coolcode.tech/", caseStudy: true },
+    images: [
+      shot("coolcodex", "home", "CoolCodex home page in the dark theme", 1350, 844),
+      shot("coolcodex", "services", "CoolCodex services, each with an illustrated interface mockup", 1350, 844),
+      shot("coolcodex", "success-stories", "CoolCodex carousel of delivered projects", 1350, 844),
+      shot("coolcodex", "home-light", "CoolCodex home page in the light theme", 1350, 844),
+    ],
     year: 2026,
   },
   {
@@ -96,6 +103,19 @@ export const projects: Project[] = [
     // TODO(Anjula): this screenshot looks grey because it was captured with the site's hero overlay and no
     // hero text. Retake it once the page has fully loaded and replace public/projects/serendia-gems/home.webp.
     images: [shot("serendia-gems", "home", "Serendia Gems home page", 1440, 708)],
+    year: 2026,
+  },
+  {
+    slug: "warehouse-management-system",
+    title: "Warehouse Management System",
+    summary: "Stock, suppliers, invoices and point of sale, built by a team.",
+    stack: ["React", "TypeScript", "Laravel", "PHP"],
+    role: "Frontend developer in a team",
+    highlight: "I built the cashier POS terminal and its role guards.",
+    featured: true,
+    status: "in-progress",
+    links: { repo: "https://github.com/NirmalFdo183/WMS-Frontend", caseStudy: true },
+    images: [shot("wms", "dashboard", "Warehouse dashboard with delivery and dispatch figures", 1440, 933)],
     year: 2026,
   },
 ];

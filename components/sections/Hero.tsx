@@ -3,32 +3,21 @@ import Link from "next/link";
 import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
 import { AsciiPortrait } from "../AsciiPortrait";
+import { DownloadCvButton } from "../DownloadCvButton";
+import { SheetReferences } from "../SheetReferences";
 import { StackConstellation } from "../StackConstellation";
 
 // Four tools from one project on each side of the portrait.
-const group = (slug: string, tools: string[]) => {
-  const project = getProject(slug)!;
-  return { project: project.title, tools: tools.filter((t) => project.stack.includes(t)) };
-};
+const group = (slug: string, tools: string[]) => tools.filter((t) => getProject(slug)!.stack.includes(t));
 const left = group("salon-vindy", ["Next.js", "React", "TypeScript", "Tailwind CSS"]);
 const right = group("loomora", ["Node.js", "Express", "MongoDB", "Docker"]);
-
-// References along the edges of the grid, like the border of an engineering drawing.
-const references = [
-  ["A1", "top-3 left-4"],
-  ["A8", "top-3 right-4"],
-  ["F1", "bottom-3 left-4"],
-  ["F8", "bottom-3 right-4"],
-];
 
 const socialLink = "inline-flex min-h-11 items-center gap-1 hover:text-fg";
 
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="blueprint relative pb-6">
-      {references.map(([text, position]) => (
-        <span key={text} aria-hidden className={`absolute hidden font-mono text-[0.6875rem] text-muted lg:block ${position}`}>{text}</span>
-      ))}
+      <SheetReferences labels={["A1", "A8", "F1", "F8"]} />
 
       <h1 id="hero-title" className="px-5 pt-8 text-center text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:pt-4 lg:text-[3.5rem]">
         Hi, I&apos;m {site.name}
@@ -52,7 +41,10 @@ export function Hero() {
       <div className="hero-copy relative mx-auto flex w-fit max-w-full flex-col items-center px-5 text-center">
         <p className="font-mono text-sm tracking-wide text-accent">{site.role}</p>
         <p className="mt-1.5 max-w-xl text-lg text-muted lg:max-w-none lg:text-base">{site.tagline}</p>
-        <Link href="/#projects" className="btn btn-primary mt-4 min-h-11 lg:mt-2">View projects</Link>
+        <div className="mt-4 flex flex-wrap justify-center gap-3 lg:mt-2 [&>a]:min-h-11">
+          <Link href="/#projects" className="btn btn-primary">View projects</Link>
+          <DownloadCvButton placement="hero" variant="outline" />
+        </div>
         <p className="mt-1 flex flex-wrap justify-center gap-x-5 text-sm text-muted">
           <a className={socialLink} href={`https://github.com/${site.github}`}>
             <Code size={16} aria-hidden /> GitHub

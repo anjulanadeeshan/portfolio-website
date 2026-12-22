@@ -1,83 +1,59 @@
-import { GraduationCap, MapPin } from "lucide-react";
-import Image from "next/image";
+import { GraduationCap, MapPin, TrendingUp, type LucideIcon } from "lucide-react";
 import { about, site } from "@/content/site";
-import { mainTools, skills } from "@/content/skills";
-import { AvailabilityBadge } from "../AvailabilityBadge";
-import { Reveal } from "../Reveal";
-import { Section } from "../Section";
-import { TechIcon } from "../TechIcon";
+import { LineReveal, Words } from "../LineReveal";
+import { SheetReferences } from "../SheetReferences";
+import { StackGraph } from "../StackGraph";
 
-const tile = "card h-full p-5";
+function BentoCard({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <div data-card className={`card bento-card flex p-6 ${className}`}>{children}</div>;
+}
 
+function FactCard({ icon: Icon, title, note }: { icon: LucideIcon; title: string; note: string }) {
+  return (
+    <BentoCard className="flex-col justify-between gap-5">
+      <Icon size={24} strokeWidth={1.5} className="text-accent" aria-hidden />
+      <div>
+        <p className="font-heading text-2xl leading-tight tracking-tight">{title}</p>
+        <p className="mt-1.5 font-mono text-xs text-muted">{note}</p>
+      </div>
+    </BentoCard>
+  );
+}
+
+// Sheet 2 of the blueprint: a bento grid about me, then the stack as a graph.
 export function About() {
   return (
-    <Section id="about" label="about" title="About me and my stack" alt>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {site.photo && (
-          <Reveal className="lg:row-span-2">
-            <div className="card relative h-full min-h-80 overflow-hidden lg:min-h-64">
-              <Image src={site.photo} alt={site.name} fill sizes="(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw" className="object-cover object-top" />
-            </div>
-          </Reveal>
-        )}
-        <Reveal className="lg:col-span-3">
-          <div className={`${tile} flex flex-col justify-center gap-3 text-lg leading-relaxed sm:p-6`}>
-            <p><AvailabilityBadge /></p>
-            {about.map((p) => <p key={p}>{p}</p>)}
-          </div>
-        </Reveal>
-        <Reveal>
-          <div className={`${tile} flex items-center gap-4`}>
-            <MapPin aria-hidden size={28} className="shrink-0 text-muted" />
-            <p>
-              <span className="block font-heading font-medium">{site.location}</span>
-              <span className="text-sm text-muted">Location</span>
-            </p>
-          </div>
-        </Reveal>
-        <Reveal className="lg:col-span-2">
-          <div className={`${tile} flex items-center gap-4`}>
-            <GraduationCap aria-hidden size={28} className="shrink-0 text-muted" />
-            <p>
-              <span className="block font-heading font-medium">Computer Science undergraduate</span>
-              <span className="text-sm text-muted">University of Jaffna</span>
-            </p>
-          </div>
-        </Reveal>
+    <section id="about" aria-labelledby="about-title" className="blueprint blueprint-tall relative isolate border-y border-line">
+      <SheetReferences labels={["G1", "G8", "M1", "M8"]} />
+      <div className="shell py-14 sm:py-20">
+        <LineReveal>
+          <p className="font-mono text-sm tracking-wide text-accent">About</p>
+          <h2 id="about-title" className="mt-3 mb-8 text-3xl font-light sm:mb-10 sm:text-5xl"><Words>About me and my stack</Words></h2>
 
-        <div id="stack" className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-4">
-          <Reveal className="sm:col-span-2 lg:col-span-4">
-            <div className={tile}>
-              <h3 className="mb-4 font-medium">Main stack</h3>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {mainTools.map((t) => (
-                  <li key={t} className="flex flex-col items-center gap-2 rounded-md border border-line bg-bg-alt py-4 font-heading font-medium">
-                    <TechIcon name={t} size={32} />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-          {skills.map(({ group, items }) => (
-            <Reveal key={group}>
-              <div className={tile}>
-                <h3 className="mb-3 font-medium">
-                  <span className="text-muted">Also use:</span> {group}
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {items.map((s) => (
-                    <li key={s} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-2.5 py-1 text-sm">
-                      <TechIcon name={s} size={14} />
-                      {s}
-                    </li>
-                  ))}
-                </ul>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <BentoCard className="items-center sm:col-span-2 lg:row-span-2 lg:p-10">
+              <p className="font-heading text-xl leading-snug font-light tracking-tight sm:text-[1.75rem]"><Words>{about.intro}</Words></p>
+            </BentoCard>
+            <FactCard icon={GraduationCap} title={about.university} note={about.degree} />
+            <FactCard icon={MapPin} title={site.location} note={about.locationNote} />
+            <BentoCard className="items-center gap-4">
+              <span aria-hidden className="trace-dot size-2.5 shrink-0 rounded-full bg-[var(--trace-green)]" />
+              <p className="text-lg leading-snug">{site.availability}</p>
+            </BentoCard>
+            <BentoCard className="items-center gap-4 lg:col-span-2">
+              <TrendingUp size={24} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden />
+              <div>
+                <p className="font-mono text-xs text-muted">Growing</p>
+                <p className="mt-1 text-lg leading-snug">{about.growing}</p>
               </div>
-            </Reveal>
-          ))}
+            </BentoCard>
+          </div>
+        </LineReveal>
+
+        <div id="stack" className="mt-14 sm:mt-16">
+          <StackGraph />
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

@@ -12,6 +12,11 @@ const FPS = 24;
 const INTRO = 1.8; // seconds for the portrait to assemble
 const REACH = 19; // how far around the pointer the characters react, in columns
 const PUSH = 0.7; // how far those characters scatter, in columns; small, so the face stays readable
+// A click sends one ring outwards. Sizes in columns, times in seconds.
+const RIPPLE = { seconds: 1.5, speed: 85, width: 8, push: 2 };
+
+type Point = { x: number; y: number };
+type Ripple = Point & { start: number };
 
 // -1 is empty, 0 to 1 run from dark to light.
 const LIGHT = Float32Array.from(CELLS, (c) => (c === "0" ? -1 : (parseInt(c, 16) - 1) / 14));
@@ -86,7 +91,7 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
     shown.fill(0);
   };
 
-  const draw = (time: number, frame: number, pointer: { x: number; y: number } | null) => {
+  const draw = (time: number, frame: number, pointer: Point | null, ripples: Ripple[] = []) => {
     if (scattered) top.clearRect(0, 0, overlay.width, overlay.height);
     scattered = false;
     const intro = time / INTRO;
@@ -119,13 +124,23 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
           pushY[i] = dy * push;
         }
       }
-      const near = clamp(heat[i] * 2.2); // full strength in the inner half, then a soft edge
+      let wave = 0, waveX = 0, waveY = 0;
+      for (const ripple of ripples) {
+        const age = time - ripple.start;
+        const dx = col + 0.5 - ripple.x, dy = (row + 0.5 - ripple.y) / CELL_RATIO;
+        const distance = Math.hypot(dx, dy) || 1;
+        const ring = clamp(1 - Math.abs(distance - age * RIPPLE.speed) / RIPPLE.width) * clamp(1 - age / RIPPLE.seconds);
+        wave = Math.max(wave, ring);
+        waveX += (dx / distance) * ring * RIPPLE.push * cellW;
+        waveY += (dy / distance) * ring * RIPPLE.push * cellW;
+      }
+      const near = Math.max(wave, clamp(heat[i] * 2.2)); // full strength in the inner half, then a soft edge
       weight = mix(weight, Math.max(weight, 0.85), near);
       let glyph = weight <= 0 ? 0 : Math.max(1, Math.round(clamp(weight) * LAST));
-      if (colors && heat[i] > 0.02) {
+      if (colors && (heat[i] > 0.02 || wave > 0.02)) {
         top.fillStyle = top.strokeStyle = colors[i];
         top.globalAlpha = mix(opacity(glyph), 1, near);
-        const x = (col + 0.5) * cellW + pushX[i] * heat[i], y = (row + 0.5) * cellH + pushY[i] * heat[i];
+        const x = (col + 0.5) * cellW + pushX[i] * heat[i] + waveX, y = (row + 0.5) * cellH + pushY[i] * heat[i] + waveY;
         top.fillText(RAMP[glyph], x, y);
         top.strokeText(RAMP[glyph], x, y);
         scattered = true;
@@ -168,17 +183,19 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
     const canvas = ref.current!;
     const portrait = createPortrait(canvas, overlay.current!, dark);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let pointer: { x: number; y: number } | null = null;
+    let pointer: Point | null = null;
+    let ripples: Ripple[] = [];
     let raf = 0, last = 0, frame = 0, visible = false, gone = false;
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (now - last < 1000 / FPS - 2) return;
+      if (now - last < 1000 / (ripples.length ? FPS * 2 : FPS) - 2) return; // a ripple moves fast, so it gets more frames
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (pausedRef.current && elapsed > INTRO) return;
       elapsed += dt;
-      portrait.draw(elapsed, ++frame, pointer);
+      ripples = ripples.filter((ripple) => elapsed - ripple.start < RIPPLE.seconds);
+      portrait.draw(elapsed, ++frame, pointer, ripples);
     };
     const fit = () => {
       if (!canvas.clientWidth) return;
@@ -193,10 +210,16 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
       if (visible && !still) raf = requestAnimationFrame(tick);
     });
     const sized = new ResizeObserver(fit);
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+    const locate = (event: MouseEvent): Point => {
       const box = canvas.getBoundingClientRect();
-      pointer = { x: ((event.clientX - box.left) / box.width) * COLS, y: ((event.clientY - box.top) / box.height) * ROWS };
+      return { x: ((event.clientX - box.left) / box.width) * COLS, y: ((event.clientY - box.top) / box.height) * ROWS };
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") pointer = locate(event);
+    };
+    const ripple = (event: MouseEvent) => {
+      if (still || pausedRef.current || elapsed < INTRO) return;
+      ripples = [...ripples.slice(-2), { ...locate(event), start: elapsed }]; // three at most
     };
     const leave = () => {
       pointer = null;
@@ -211,6 +234,7 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
     sized.observe(canvas);
     inView.observe(canvas);
     canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("click", ripple);
     canvas.addEventListener("pointerleave", leave);
     canvas.addEventListener("pointercancel", leave);
     return () => {
@@ -219,6 +243,7 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
       sized.disconnect();
       inView.disconnect();
       canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("click", ripple);
       canvas.removeEventListener("pointerleave", leave);
       canvas.removeEventListener("pointercancel", leave);
     };

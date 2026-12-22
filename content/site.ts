@@ -11,7 +11,6 @@ export const site = {
   email: "anjulanadeeshan2002@gmail.com",
   github: "anjulanadeeshan",
   linkedin: "https://linkedin.com/in/anjulanadeeshan" as string | null,
-  photo: "/me.webp" as string | null,
   cv: {
     path: "/cv/Anjula-Nadeeshan-CV.pdf",
     fileName: "Anjula-Nadeeshan-CV.pdf",
@@ -20,10 +19,14 @@ export const site = {
 
 export const hasCv = process.env.NEXT_PUBLIC_HAS_CV === "true";
 
-export const about = [
-  "I am a Computer Science undergraduate in Gampaha, Sri Lanka, building full-stack web applications from responsive interfaces to secure APIs and admin dashboards.",
-  "I work mainly with TypeScript, React, Next.js, Node.js and Laravel, and I am growing my DevOps practice through CI/CD and deployments.",
-];
+export const about = {
+  intro:
+    "Hi, I'm Anjula, a Computer Science undergraduate at the University of Jaffna, currently living in Gampaha, Sri Lanka. I build full-stack web apps, from responsive interfaces to secure APIs and admin dashboards.",
+  university: "University of Jaffna",
+  degree: "Computer Science undergraduate",
+  locationNote: "Currently living here",
+  growing: "DevOps: CI/CD and deployments",
+};
 
 export const facts = [
   "Computer Science undergraduate",
