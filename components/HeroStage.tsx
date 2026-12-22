@@ -15,7 +15,8 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
     if (event.pointerType !== "mouse" || paused || !spotlight.current) return;
     const box = event.currentTarget.getBoundingClientRect();
     spotlight.current.style.transform = `translate(${event.clientX - box.left}px, ${event.clientY - box.top}px)`;
-    spotlight.current.style.opacity = "1";
+    // Not over the portrait, where it would tint the colours of the photo.
+    spotlight.current.style.opacity = (event.target as Element).closest("canvas") ? "0" : "1";
   };
   const leave = () => {
     if (spotlight.current) spotlight.current.style.opacity = "0";

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
 import { AsciiPortrait } from "../AsciiPortrait";
-import { DownloadCvButton } from "../DownloadCvButton";
 import { StackConstellation } from "../StackConstellation";
 import { StatusChip } from "../StatusChip";
 
@@ -32,9 +31,9 @@ export function Hero() {
         <span key={text} aria-hidden className={`absolute hidden font-mono text-[0.6875rem] text-muted lg:block ${position}`}>{text}</span>
       ))}
 
-      <div className="flex flex-col items-center px-5 pt-6 text-center lg:pt-4">
+      <div className="flex flex-col items-center px-5 pt-6 text-center lg:pt-3">
         <StatusChip />
-        <h1 id="hero-title" className="mt-4 text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:mt-2 lg:text-[3.5rem]">
+        <h1 id="hero-title" className="mt-4 text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:mt-1 lg:text-[3.5rem]">
           Hi, I&apos;m {site.name}
         </h1>
       </div>
@@ -45,7 +44,7 @@ export function Hero() {
           <AsciiPortrait label={`Portrait of ${site.name} drawn with text characters`} />
           <p className="annotation max-lg:hidden lg:right-[80%] lg:flex-row-reverse">
             <span aria-hidden className="annotation-line" />
-            <span>7.09° N, 80.00° E<br />{site.location}</span>
+            {site.location}
           </p>
           <p className="annotation lg:left-[80%]">
             <span aria-hidden className="annotation-line max-lg:hidden" />
@@ -57,10 +56,7 @@ export function Hero() {
       <div className="hero-copy relative mx-auto flex w-fit max-w-full flex-col items-center px-5 text-center">
         <p className="font-mono text-sm tracking-wide text-accent">{site.role}</p>
         <p className="mt-1.5 max-w-xl text-lg text-muted lg:max-w-none lg:text-base">{site.tagline}</p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 lg:mt-3">
-          <Link href="/#projects" className="btn btn-primary min-h-11">View projects</Link>
-          <DownloadCvButton placement="hero" variant="text" />
-        </div>
+        <Link href="/#projects" className="btn btn-primary mt-4 min-h-11 lg:mt-2">View projects</Link>
         <p className="mt-1 flex flex-wrap justify-center gap-x-5 text-sm text-muted">
           <a className={socialLink} href={`https://github.com/${site.github}`}>
             <Code size={16} aria-hidden /> GitHub

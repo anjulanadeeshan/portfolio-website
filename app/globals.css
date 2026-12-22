@@ -141,7 +141,7 @@ h3 {
   --portrait: min(100%, 21rem);
   @media (width >= 64rem) {
     /* As large as the window height allows with the heading and main button in view: 31rem (its old size) to 39rem. */
-    --portrait: clamp(31rem, (100svh - 18.5rem) * 1.14, 39rem);
+    --portrait: clamp(31rem, (100svh - 18.75rem) * 1.14, 39rem);
   }
 }
 
@@ -174,12 +174,9 @@ h3 {
   transition: opacity 0.3s;
 }
 
-/* The text starts where the portrait has faded out. */
+/* The portrait fades out inside its own box, so this gap always keeps the text clear of it. */
 .hero-copy {
   margin-top: 1rem;
-  @media (width >= 64rem) {
-    margin-top: calc(var(--portrait) * -0.13);
-  }
 }
 
 .annotation {
