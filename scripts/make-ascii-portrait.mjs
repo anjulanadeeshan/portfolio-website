@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 
 const SOURCE = "originals/me-cutout.webp"; // transparent background, not in git
-const CROP = { left: 250, top: 100, width: 620, height: 650 };
+const CROP = { left: 250, top: 124, width: 620, height: 626 };
 const COLS = 100;
 const CELL_RATIO = 0.7; // width / height of one cell; above the 0.6 of the font, so the rows sit close together
 const ROWS = Math.round(CROP.height / (CROP.width / COLS / CELL_RATIO));

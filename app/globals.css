@@ -136,20 +136,98 @@ h3 {
   }
 }
 
-/* Faint dot grid that fades out towards the bottom of the hero. */
-@utility hero-grid {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(#000 25%, transparent 90%);
+/* The hero is drawn like a blueprint: a fine grid with a stronger line every five cells, fading out downwards. */
+.hero-stage {
+  --portrait: min(100%, 21rem);
+  @media (width >= 64rem) {
+    /* As large as the window height allows with the heading and main button in view: 31rem (its old size) to 39rem. */
+    --portrait: clamp(31rem, (100svh - 18.5rem) * 1.14, 39rem);
   }
 }
 
-/* Trace particles in the hero: a slow pulse that says "something is being observed". */
+.blueprint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(var(--line-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: 50% 0;
+  opacity: 0.75;
+  mask-image: linear-gradient(#000 35%, transparent 95%);
+}
+
+.hero-spotlight {
+  position: absolute;
+  z-index: -1;
+  top: -18rem;
+  left: -18rem;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--trace-blue) 13%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+/* The text starts where the portrait has faded out. */
+.hero-copy {
+  margin-top: 1rem;
+  @media (width >= 64rem) {
+    margin-top: calc(var(--portrait) * -0.13);
+  }
+}
+
+.annotation {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  @media (width >= 64rem) {
+    position: absolute;
+    top: 4%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+}
+
+.annotation-line {
+  width: 2.5rem;
+  border-top: 1px solid var(--trace-blue); /* a border snaps to whole pixels, a 1px box can blur */
+}
+
+/* Skills strip: one line, two copies of the list, moved by exactly one copy. */
+@keyframes skills-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.skills-fade {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent);
+}
+
+.skills-track {
+  display: flex;
+  width: max-content;
+  animation: skills-scroll 60s linear infinite;
+}
+
+.skills-strip:hover .skills-track,
+.skills-strip:focus-visible .skills-track,
+[data-paused="true"] :is(.skills-track, .trace-dot) {
+  animation-play-state: paused;
+}
+
+/* A slow pulse on status dots. */
 @keyframes trace-pulse {
   0%,
   100% {
@@ -187,5 +265,17 @@ h3 {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .hero-spotlight,
+  .skills-track > [aria-hidden] {
+    display: none;
+  }
+  .skills-strip {
+    overflow-x: auto;
+  }
+  .skills-fade {
+    width: max-content;
+    overflow: visible;
+    mask-image: none;
   }
 }

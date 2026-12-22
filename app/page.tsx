@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HeroStage } from "@/components/HeroStage";
+import { SkillsStrip } from "@/components/SkillsStrip";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
@@ -23,7 +25,10 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
-      <Hero />
+      <HeroStage>
+        <Hero />
+        <SkillsStrip />
+      </HeroStage>
       <About />
       <Projects />
       <Experience />

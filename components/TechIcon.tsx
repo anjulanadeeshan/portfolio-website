@@ -12,12 +12,24 @@ const icons: Record<string, { path: string }> = {
   Vercel: siVercel, Figma: siFigma,
 };
 
-export function TechIcon({ name, size = 16 }: { name: string; size?: number }) {
+type Props = { name: string; size?: number; withId?: boolean };
+const idFor = (name: string) => `icon-${name.toLowerCase().replace(/\W+/g, "-")}`;
+
+export function TechIcon({ name, size = 16, withId }: Props) {
   const icon = icons[name];
   if (!icon) return null;
   return (
-    <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className="shrink-0">
+    <svg id={withId ? idFor(name) : undefined} aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className="shrink-0">
       <path d={icon.path} />
+    </svg>
+  );
+}
+
+// Repeats an icon the page already drew with `withId`, without sending its path again.
+export function TechIconCopy({ name, size = 16 }: Props) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className="shrink-0">
+      <use href={`#${idFor(name)}`} width={24} height={24} />
     </svg>
   );
 }
