@@ -16,8 +16,8 @@ function Side({ tools, project, mirrored }: Group & { mirrored: boolean }) {
   const lit = (i: number) => active === i || LINES.some((line) => active !== null && line.includes(active) && line.includes(i));
 
   return (
-    <div className={`absolute inset-y-0 w-[calc((100%-var(--portrait))/2)] ${mirrored ? "right-0" : "left-0"}`}>
-      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
+    <div className={`absolute inset-y-0 w-[calc((100%-var(--portrait)*0.56)/2)] lg:w-[calc((100%-var(--portrait))/2)] ${mirrored ? "right-0" : "left-0"}`}>
+      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full max-sm:hidden">
         {LINES.map(([a, b]) => (
           <line
             key={`${a}-${b}`}
@@ -39,25 +39,26 @@ function Side({ tools, project, mirrored }: Group & { mirrored: boolean }) {
               onPointerLeave={() => setActive(null)}
               onFocus={() => setActive(i)}
               onBlur={() => setActive(null)}
-              className={`chip min-h-8 whitespace-nowrap transition-colors duration-200 ${lit(i) ? "border-[var(--trace-blue)] text-accent" : "text-muted"}`}
+              className={`chip pointer-events-auto min-h-8 whitespace-nowrap transition-colors max-sm:size-10 max-sm:justify-center max-sm:border-transparent max-sm:bg-transparent max-sm:p-0 max-sm:[&>svg]:size-4 max-sm:[&>svg]:opacity-60 duration-200 ${lit(i) ? "text-accent sm:border-[var(--trace-blue)]" : "text-muted"}`}
             >
               <TechIconCopy name={name} size={14} />
-              {name}
+              <span className="max-sm:sr-only">{name}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <p aria-hidden className="absolute inset-x-0 top-[94%] text-center font-mono text-[0.6875rem] text-muted">
+      <p aria-hidden className="absolute inset-x-0 top-[94%] hidden text-center lg:block font-mono text-[0.6875rem] text-muted">
         used together in {project}
       </p>
     </div>
   );
 }
 
-// Tools on both sides of the portrait. Every line joins two tools that were used in the same project.
+// Tools on both sides of the portrait. Every line joins two tools that were used in the same project. On small
+// screens they sit in the free space beside the head, and phones show only small logos, without boxes or lines.
 export function StackConstellation({ left, right }: { left: Group; right: Group }) {
   return (
-    <div className="absolute inset-0 hidden lg:block">
+    <div className="pointer-events-none absolute inset-0 z-10 max-lg:bottom-12">
       <Side {...left} mirrored={false} />
       <Side {...right} mirrored />
     </div>
