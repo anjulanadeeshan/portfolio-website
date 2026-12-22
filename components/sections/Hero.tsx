@@ -4,7 +4,6 @@ import { getProject } from "@/content/projects";
 import { site } from "@/content/site";
 import { AsciiPortrait } from "../AsciiPortrait";
 import { StackConstellation } from "../StackConstellation";
-import { StatusChip } from "../StatusChip";
 
 // Four tools from one project on each side of the portrait.
 const group = (slug: string, tools: string[]) => {
@@ -31,12 +30,9 @@ export function Hero() {
         <span key={text} aria-hidden className={`absolute hidden font-mono text-[0.6875rem] text-muted lg:block ${position}`}>{text}</span>
       ))}
 
-      <div className="flex flex-col items-center px-5 pt-6 text-center lg:pt-3">
-        <StatusChip />
-        <h1 id="hero-title" className="mt-4 text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:mt-1 lg:text-[3.5rem]">
-          Hi, I&apos;m {site.name}
-        </h1>
-      </div>
+      <h1 id="hero-title" className="px-5 pt-8 text-center text-[2.5rem] leading-[1.05] font-light sm:text-5xl lg:pt-4 lg:text-[3.5rem]">
+        Hi, I&apos;m {site.name}
+      </h1>
 
       <div className="relative mx-auto max-w-[80rem] px-5 max-lg:mt-6 lg:px-0">
         <StackConstellation left={left} right={right} />

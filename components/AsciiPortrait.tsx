@@ -6,11 +6,11 @@ import { useEffect, useRef } from "react";
 import { CELL_RATIO, CELLS, COLS, ROWS } from "@/lib/ascii-portrait";
 import { useHeroPause } from "./HeroStage";
 
-const RAMP = " .:-=+*ox#%@"; // light to heavy
+const RAMP = " .:+*coxX#%@"; // light to heavy; no dashes, which join up into stripes
 const LAST = RAMP.length - 1;
 const FPS = 24;
 const INTRO = 1.8; // seconds for the portrait to assemble
-const REACH = 20; // how far around the pointer the photo's colours show, in columns
+const REACH = 19; // how far around the pointer the characters react, in columns
 const PUSH = 0.7; // how far those characters scatter, in columns; small, so the face stays readable
 
 // -1 is empty, 0 to 1 run from dark to light.
@@ -24,24 +24,27 @@ let elapsed = 0;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// The photo's colours as RGB per cell. Only the shades that would vanish into the page are moved: very dark ones are
+// The photo's colour for each cell. Only the shades that would vanish into the page are moved: very dark ones are
 // lifted on the dark theme, near-white ones are lowered on the light theme. The hue stays the photo's.
 function readColors(hex: string, dark: boolean) {
   const rgb = Uint8ClampedArray.from({ length: hex.length / 2 }, (_, i) => parseInt(hex.slice(i * 2, i * 2 + 2), 16));
   for (let i = 0; i < rgb.length; i += 3) {
     const luma = 0.299 * rgb[i] + 0.587 * rgb[i + 1] + 0.114 * rgb[i + 2];
     const shift = dark ? Math.max(0, 1 - luma / 120) * 70 : Math.min(0, 190 - luma);
-    for (let c = i; c < i + 3; c++) rgb[c] += shift;
+    // Light: slightly stronger ink, because the page shows between the strokes. Dark: highlights are pulled down, so
+    // bright skin and the shirt do not glare. Scaling all three channels together keeps the hue.
+    const gain = dark ? Math.min(1, (120 + (luma - 120) * 0.45) / luma) : 0.88;
+    for (let c = i; c < i + 3; c++) rgb[c] = (rgb[c] + shift) * gain;
   }
-  return rgb;
+  return Array.from(CELLS, (_, i) => `rgb(${rgb[i * 3]} ${rgb[i * 3 + 1]} ${rgb[i * 3 + 2]})`);
 }
 
 // Lighter characters are also fainter, which shades the face.
-const opacity = (glyph: number) => 0.25 + 0.75 * (glyph / LAST);
+const opacity = (glyph: number) => 0.6 + 0.4 * (glyph / LAST);
 
 // Draws the portrait from characters. It assembles once, then a band of light drifts through it and the characters
-// near the pointer take the colours of the photo, scatter slightly and drift back. Only cells that changed since the last frame are redrawn; the
-// scattered ones are drawn on a second canvas on top, so they can leave their cells.
+// near the pointer grow denser, scatter slightly and drift back. Every character has the colour of the photo
+// there. Only cells that changed since the last frame are redrawn; the scattered ones are drawn on a second canvas on top, so they can leave their cells.
 function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, dark: boolean) {
   const ctx = canvas.getContext("2d")!;
   const top = overlay.getContext("2d")!;
@@ -50,12 +53,11 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
   const heat = new Float32Array(LIGHT.length);
   const pushX = new Float32Array(LIGHT.length), pushY = new Float32Array(LIGHT.length);
   let scattered = false;
-  let colors: Uint8ClampedArray | null = null;
-  let ink = [0, 0, 0]; // the text colour of the theme
+  let colors: string[] | null = null;
   let cellW = 0, cellH = 0, glyphW = 0, glyphH = 0;
 
   const resize = () => {
-    const dpr = Math.min(devicePixelRatio, 2);
+    const dpr = 2; // also on ordinary screens, where it keeps the small characters crisp
     canvas.width = Math.round(canvas.clientWidth * dpr);
     canvas.height = Math.round(canvas.clientHeight * dpr);
     overlay.width = canvas.width;
@@ -73,12 +75,13 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
       c.font = `500 ${cellW / 0.6}px ${style.fontFamily}`;
       c.textAlign = "center";
       c.textBaseline = "middle";
+      c.lineWidth = cellW * 0.09; // a thin outline makes the small characters bolder
     }
-    ink = style.color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
-    pen.fillStyle = style.color;
+    pen.fillStyle = pen.strokeStyle = style.color;
     [...RAMP].forEach((glyph, col) => {
       pen.globalAlpha = opacity(col);
       pen.fillText(glyph, (col + 0.5) * glyphW, glyphH / 2);
+      pen.strokeText(glyph, (col + 0.5) * glyphW, glyphH / 2);
     });
     shown.fill(0);
   };
@@ -92,9 +95,9 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
       if (LIGHT[i] < 0) continue;
       const col = i % COLS, row = (i - col) / COLS, seed = SEED[i];
 
-      // Heavy characters mark the dark parts on paper, and the light parts on a dark page. The floor keeps the
-      // outline of the hair or the shirt visible.
-      let weight = 0.08 + 0.92 * (dark ? LIGHT[i] : 1 - LIGHT[i]);
+      // Heavy characters mark the dark parts on paper, and the light parts on a dark page. The floor gives
+      // every part enough ink to show its colour, such as black hair on the dark page.
+      let weight = 0.5 + 0.5 * (dark ? LIGHT[i] : 1 - LIGHT[i]);
 
       const arrived = clamp((intro * 1.5 - row / ROWS - seed * 0.35) * 4);
       if (arrived < 1) {
@@ -104,26 +107,27 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
         weight += clamp(1 - distance / 0.07) * 0.22;
       }
 
-      if (pointer && colors) {
+      if (pointer) {
         const dx = col + 0.5 - pointer.x, dy = (row + 0.5 - pointer.y) / CELL_RATIO;
         const distance = Math.hypot(dx, dy) || 1;
-        const near = 1 - distance / REACH;
-        if (near > heat[i]) {
-          heat[i] = near;
+        const reached = 1 - distance / REACH;
+        if (reached > heat[i]) {
+          heat[i] = reached;
           // Away from the pointer, each by a slightly different amount, and less right under it so no hole opens.
-          const push = ((0.5 + seed) * PUSH * cellW) / Math.max(distance, 8);
+          const push = ((0.5 + seed) * PUSH * cellW) / Math.max(distance, 10);
           pushX[i] = dx * push;
           pushY[i] = dy * push;
         }
       }
-      const tint = clamp(heat[i] * 2.2); // full colour in the inner half, then a soft edge
-      if (colors && tint > 0) weight = mix(weight, Math.max(weight, 0.85), tint); // enough ink to show the colour
+      const near = clamp(heat[i] * 2.2); // full strength in the inner half, then a soft edge
+      weight = mix(weight, Math.max(weight, 0.85), near);
       let glyph = weight <= 0 ? 0 : Math.max(1, Math.round(clamp(weight) * LAST));
       if (colors && heat[i] > 0.02) {
-        const [r, g, b] = ink.map((c, k) => Math.round(mix(c, colors![i * 3 + k], tint)));
-        top.fillStyle = `rgb(${r} ${g} ${b})`;
-        top.globalAlpha = mix(opacity(glyph), 1, tint);
-        top.fillText(RAMP[glyph], (col + 0.5) * cellW + pushX[i] * heat[i], (row + 0.5) * cellH + pushY[i] * heat[i]);
+        top.fillStyle = top.strokeStyle = colors[i];
+        top.globalAlpha = mix(opacity(glyph), 1, near);
+        const x = (col + 0.5) * cellW + pushX[i] * heat[i], y = (row + 0.5) * cellH + pushY[i] * heat[i];
+        top.fillText(RAMP[glyph], x, y);
+        top.strokeText(RAMP[glyph], x, y);
         scattered = true;
         glyph = 0; // its own cell stays empty until it is back
         heat[i] *= 0.9;
@@ -134,11 +138,18 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
       const x = Math.round(col * cellW), y = Math.round(row * cellH);
       const w = Math.round((col + 1) * cellW) - x, h = Math.round((row + 1) * cellH) - y;
       ctx.clearRect(x, y, w, h);
-      if (glyph) ctx.drawImage(atlas, glyph * glyphW, 0, w, h, x, y, w, h);
+      if (!glyph) continue;
+      ctx.drawImage(atlas, glyph * glyphW, 0, w, h, x, y, w, h);
+      if (!colors) continue;
+      ctx.globalCompositeOperation = "source-atop"; // recolours only the character just drawn
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(x, y, w, h);
+      ctx.globalCompositeOperation = "source-over";
     }
   };
   const setColors = (hex: string) => {
     colors = readColors(hex, dark);
+    shown.fill(-1); // redraw every cell
   };
   return { resize, draw, setColors };
 }
@@ -158,7 +169,7 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
     const portrait = createPortrait(canvas, overlay.current!, dark);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let pointer: { x: number; y: number } | null = null;
-    let raf = 0, last = 0, frame = 0, visible = false, asked = false;
+    let raf = 0, last = 0, frame = 0, visible = false, gone = false;
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
@@ -184,10 +195,6 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
     const sized = new ResizeObserver(fit);
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      if (!asked && !still) {
-        asked = true; // only visitors with a mouse download the colours
-        import("@/lib/ascii-colors").then(({ COLORS }) => portrait.setColors(COLORS));
-      }
       const box = canvas.getBoundingClientRect();
       pointer = { x: ((event.clientX - box.left) / box.width) * COLS, y: ((event.clientY - box.top) / box.height) * ROWS };
     };
@@ -195,6 +202,11 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
       pointer = null;
     };
 
+    import("@/lib/ascii-colors").then(({ COLORS }) => {
+      if (gone) return;
+      portrait.setColors(COLORS);
+      fit();
+    });
     // The observers first report on the next frame, when the theme class is already in place.
     sized.observe(canvas);
     inView.observe(canvas);
@@ -202,6 +214,7 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
     canvas.addEventListener("pointerleave", leave);
     canvas.addEventListener("pointercancel", leave);
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
       sized.disconnect();
       inView.disconnect();

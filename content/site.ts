@@ -4,8 +4,7 @@ export const site = {
   tagline:
     "I build SaaS and e-commerce apps with React, Next.js, Node.js and Laravel.",
   badge: "IEEE CS SBC UOJ Chairperson",
-  availability: "Open to internships / roles",
-  heroStatus: "Open to internships and roles",
+  availability: "Open to internships and roles",
   location: "Gampaha, Sri Lanka",
   // Set NEXT_PUBLIC_SITE_URL once the domain is connected.
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",

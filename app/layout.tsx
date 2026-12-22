@@ -8,7 +8,8 @@ import { site } from "@/content/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "optional" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", preload: false, display: "optional" });
+// No adjusted fallback here: it is based on Arial, which is not monospaced and breaks the ASCII portrait.
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", preload: false, display: "optional", adjustFontFallback: false });
 const heading = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "optional" });
 
 export const metadata: Metadata = {

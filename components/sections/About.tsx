@@ -2,6 +2,7 @@ import { GraduationCap, MapPin } from "lucide-react";
 import Image from "next/image";
 import { about, site } from "@/content/site";
 import { mainTools, skills } from "@/content/skills";
+import { AvailabilityBadge } from "../AvailabilityBadge";
 import { Reveal } from "../Reveal";
 import { Section } from "../Section";
 import { TechIcon } from "../TechIcon";
@@ -21,6 +22,7 @@ export function About() {
         )}
         <Reveal className="lg:col-span-3">
           <div className={`${tile} flex flex-col justify-center gap-3 text-lg leading-relaxed sm:p-6`}>
+            <p><AvailabilityBadge /></p>
             {about.map((p) => <p key={p}>{p}</p>)}
           </div>
         </Reveal>
