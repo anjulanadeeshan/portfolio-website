@@ -33,7 +33,12 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 // The photo's colour for each cell. Only the shades that would vanish into the page are moved: very dark ones are
 // lifted on the dark theme, near-white ones are lowered on the light theme. The hue stays the photo's.
 function readColors(hex: string, dark: boolean) {
-  const rgb = Uint8ClampedArray.from({ length: hex.length / 2 }, (_, i) => parseInt(hex.slice(i * 2, i * 2 + 2), 16));
+  const digit = (i: number) => {
+    const code = hex.charCodeAt(i);
+    return code < 58 ? code - 48 : (code | 32) - 87; // 0-9, then a-f
+  };
+  const rgb = new Uint8ClampedArray(hex.length / 2);
+  for (let i = 0; i < rgb.length; i++) rgb[i] = digit(i * 2) * 16 + digit(i * 2 + 1);
   for (let i = 0; i < rgb.length; i += 3) {
     const luma = 0.299 * rgb[i] + 0.587 * rgb[i + 1] + 0.114 * rgb[i + 2];
     const shift = dark ? Math.max(0, 1 - luma / 120) * 70 : Math.min(0, 190 - luma);
@@ -42,7 +47,18 @@ function readColors(hex: string, dark: boolean) {
     const gain = dark ? Math.min(1, (120 + (luma - 120) * 0.45) / luma) : 0.88;
     for (let c = i; c < i + 3; c++) rgb[c] = (rgb[c] + shift) * gain;
   }
-  return Array.from(CELLS, (_, i) => `rgb(${rgb[i * 3]} ${rgb[i * 3 + 1]} ${rgb[i * 3 + 2]})`);
+  return rgb;
+}
+
+// One pixel per cell. Stretched over the canvas, it colours every character in a single step.
+// The browser prepares it in the background, so the page does not wait.
+function colorSheet(rgb: Uint8ClampedArray) {
+  const pixels = new ImageData(COLS, ROWS);
+  for (let i = 0; i < CELLS.length; i++) {
+    for (let c = 0; c < 3; c++) pixels.data[i * 4 + c] = rgb[i * 3 + c];
+    pixels.data[i * 4 + 3] = 255;
+  }
+  return createImageBitmap(pixels);
 }
 
 // Lighter characters are also fainter, which shades the face.
@@ -59,7 +75,9 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
   const heat = new Float32Array(LIGHT.length);
   const pushX = new Float32Array(LIGHT.length), pushY = new Float32Array(LIGHT.length);
   let scattered = false;
-  let colors: string[] | null = null;
+  let colors: Uint8ClampedArray | null = null;
+  let sheet: ImageBitmap | null = null;
+  let recolor = false; // the colours have just arrived
   let cellW = 0, cellH = 0, glyphW = 0, glyphH = 0;
 
   const resize = () => {
@@ -95,6 +113,8 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
   const draw = (time: number, frame: number, pointer: Point | null, ripples: Ripple[] = []) => {
     if (scattered) top.clearRect(0, 0, overlay.width, overlay.height);
     scattered = false;
+    let changed = recolor;
+    recolor = false;
     const intro = time / INTRO;
     const band = ((time - INTRO) / 7) % 1; // one pass every seven seconds
     for (let i = 0; i < LIGHT.length; i++) {
@@ -106,8 +126,10 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
       let weight = 0.5 + 0.5 * (dark ? LIGHT[i] : 1 - LIGHT[i]);
 
       // Until its moment comes, roughly from the top down, a cell shows random characters that grow denser.
+      // A quarter of the cells appear or change in each frame, which keeps the work per frame small.
       if (intro < row / ROWS / 2 + seed / 2) {
-        weight = ((seed * 7 + (frame >> 1) * 0.37) % 1) * Math.min(1, 0.2 + intro * 2);
+        weight = ((seed * 7 + ((frame + (i & 3)) >> 2) * 0.37) % 1) * Math.min(1, 0.2 + Math.floor(intro * 8) / 4);
+        if ((i & 3) >= frame) weight = 0;
       } else if (time > INTRO) {
         const distance = Math.abs((col / COLS + row / ROWS) / 2 - (band * 1.5 - 0.25));
         weight += clamp(1 - distance / 0.07) * 0.22;
@@ -139,7 +161,7 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
       weight = mix(weight, Math.max(weight, 0.85), near);
       let glyph = weight <= 0 ? 0 : Math.max(1, Math.round(clamp(weight) * LAST));
       if (colors && (heat[i] > 0.02 || wave > 0.02)) {
-        top.fillStyle = top.strokeStyle = colors[i];
+        top.fillStyle = top.strokeStyle = `rgb(${colors[i * 3]} ${colors[i * 3 + 1]} ${colors[i * 3 + 2]})`;
         top.globalAlpha = mix(opacity(glyph), 1, near);
         const x = (col + 0.5) * cellW + pushX[i] * heat[i] + waveX, y = (row + 0.5) * cellH + pushY[i] * heat[i] + waveY;
         top.fillText(RAMP[glyph], x, y);
@@ -151,21 +173,24 @@ function createPortrait(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement, d
 
       if (glyph === shown[i]) continue;
       shown[i] = glyph;
+      changed = true;
       const x = Math.round(col * cellW), y = Math.round(row * cellH);
       const w = Math.round((col + 1) * cellW) - x, h = Math.round((row + 1) * cellH) - y;
       ctx.clearRect(x, y, w, h);
-      if (!glyph) continue;
-      ctx.drawImage(atlas, glyph * glyphW, 0, w, h, x, y, w, h);
-      if (!colors) continue;
-      ctx.globalCompositeOperation = "source-atop"; // recolours only the character just drawn
-      ctx.fillStyle = colors[i];
-      ctx.fillRect(x, y, w, h);
-      ctx.globalCompositeOperation = "source-over";
+      if (glyph) ctx.drawImage(atlas, glyph * glyphW, 0, w, h, x, y, w, h);
     }
+    if (!sheet || !changed) return;
+    ctx.globalCompositeOperation = "source-atop"; // only where characters are
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, 0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.globalCompositeOperation = "source-over";
   };
-  const setColors = (hex: string) => {
-    colors = readColors(hex, dark);
-    shown.fill(-1); // redraw every cell
+  const setColors = async (hex: string) => {
+    const rgb = readColors(hex, dark);
+    sheet = await colorSheet(rgb);
+    colors = rgb;
+    recolor = true;
   };
   return { resize, draw, setColors };
 }
@@ -226,10 +251,11 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
       pointer = null;
     };
 
-    import("@/lib/ascii-colors").then(({ COLORS }) => {
+    import("@/lib/ascii-colors").then(async ({ COLORS }) => {
       if (gone) return;
-      portrait.setColors(COLORS);
-      fit();
+      await portrait.setColors(COLORS);
+      if (gone) return;
+      if (still || pausedRef.current) portrait.draw(still ? INTRO : elapsed, frame, null); // otherwise the next frame does it
     });
     // The observers first report on the next frame, when the theme class is already in place.
     sized.observe(canvas);

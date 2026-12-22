@@ -28,9 +28,11 @@ function Side({ tools, mirrored }: { tools: string[]; mirrored: boolean }) {
   // The nodes and the ends of their lines move by the same amount, so the lines stay attached.
   useLoop(root, paused, (seconds) => {
     const side = root.current!;
-    const { clientWidth, clientHeight } = side;
+    const svg = side.querySelector("svg")!;
+    const { clientWidth, clientHeight } = svg; // 0 on phones, where the lines are hidden
     const moved = points.map((_, i) => drift(i + (mirrored ? POINTS.length : 0), seconds));
     side.querySelectorAll("li").forEach((node, i) => (node.style.transform = `translate(${moved[i][0]}px, ${moved[i][1]}px)`));
+    if (!clientWidth) return;
     side.querySelectorAll("[data-link]").forEach((line, i) => {
       LINES[i].forEach((node, end) => {
         line.setAttribute(`x${end + 1}`, String(points[node][0] + (moved[node][0] / clientWidth) * 100));

@@ -24,14 +24,20 @@ export function usePlayOnce(ref: RefObject<HTMLElement | null>, start: (el: HTML
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced()) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) {
-      el.dataset.play = "done"; // already on screen: hiding it now would flash
-      return;
-    }
-
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
+        // The observer reports once at the start, after the browser's own layout, so nothing has to be measured here.
+        if (!el.dataset.play) {
+          if (entry.boundingClientRect.top < window.innerHeight) {
+            observer.disconnect();
+            el.dataset.play = "done"; // already on screen: hiding it now would flash
+          } else {
+            el.dataset.play = "wait";
+            wait?.(el);
+          }
+          return;
+        }
         if (!entry.isIntersecting) return;
         observer.disconnect();
         const milliseconds = start(el);
@@ -40,8 +46,6 @@ export function usePlayOnce(ref: RefObject<HTMLElement | null>, start: (el: HTML
       },
       { rootMargin: "0px 0px -10% 0px" },
     );
-    el.dataset.play = "wait";
-    wait?.(el);
     observer.observe(el);
     return () => {
       clearTimeout(timer);

@@ -285,9 +285,15 @@ h3 {
   }
 }
 
-/* The top of a page arrives while it loads, without waiting for scripts. --i sets the order. */
+/* The top of a page rises into place while it loads. It never fades: the heading must be readable at once. */
+@keyframes rise {
+  from {
+    transform: translateY(var(--motion-rise));
+  }
+}
+
 .enter {
-  animation: fade-up var(--motion-slow) calc(var(--i, 0) * var(--motion-stagger)) var(--motion-enter) backwards;
+  animation: rise var(--motion-slow) calc(var(--i, 0) * var(--motion-stagger)) var(--motion-enter) backwards;
 }
 
 /* Small things that open: tooltips, the menu, previews. */
@@ -517,7 +523,11 @@ body:has(.hero-stage[data-paused="true"]) :is(.arch-dots, .trace-dot) {
 
 /* Sent once when the whole diagram is ready. */
 .arch-dots.is-journey {
-  animation: dot-travel var(--motion-travel) var(--motion-change) both;
+  /* Single properties, so it still pauses out of view. */
+  animation-name: dot-travel;
+  animation-duration: var(--motion-travel);
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
 }
 
 .arch-details {
