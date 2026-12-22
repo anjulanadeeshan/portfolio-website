@@ -17,7 +17,7 @@ export function LogoDot({ onClick }: { onClick: () => void }) {
 
   return (
     <Link
-      href="/#contact"
+      href="/contact"
       aria-label={site.availability}
       onClick={() => {
         setTip(false);

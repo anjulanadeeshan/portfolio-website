@@ -5,24 +5,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
+import { isHome } from "@/lib/sections";
 import { LogoDot } from "./LogoDot";
 import { NavCvButton } from "./NavCvButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 // label, link, id of the home page section it highlights
 const links = [
-  ["About", "/#about", "about"],
-  ["Stack", "/#stack", "stack"],
+  ["About", "/about", "about"],
+  ["Stack", "/stack", "stack"],
   ["Projects", "/projects", "projects"],
-  ["Experience", "/#experience", "experience"],
-  ["Contact", "/#contact", "contact"],
+  ["Experience", "/experience", "experience"],
+  ["Contact", "/contact", "contact"],
 ];
 
 function useActiveSection() {
   const pathname = usePathname();
   const [active, setActive] = useState("");
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (!isHome(pathname)) return;
     const update = () => {
       const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
       let current = "";
@@ -37,28 +38,18 @@ function useActiveSection() {
     return () => window.removeEventListener("scroll", update);
   }, [pathname]);
   if (pathname.startsWith("/projects")) return "projects";
-  return pathname === "/" ? active : "";
+  return isHome(pathname) ? active : "";
 }
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
-  const pathname = usePathname();
-
-  // On the home page the link would only change the address, so scroll to the hero ourselves.
-  const goHome = (e: React.MouseEvent) => {
-    setOpen(false);
-    if (pathname !== "/" || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    window.history.replaceState(null, "", "/");
-    window.scrollTo({ top: 0 });
-  };
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
       <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-3">
         <div className="flex items-center font-mono text-lg font-medium">
-          <Link href="/" onClick={goHome} className="-ml-2 inline-flex min-h-11 items-center pl-2" aria-label={`AN, ${site.name}, home`}>
+          <Link href="/" onClick={() => setOpen(false)} className="-ml-2 inline-flex min-h-11 items-center pl-2" aria-label={`AN, ${site.name}, home`}>
             AN
           </Link>
           <LogoDot onClick={() => setOpen(false)} />

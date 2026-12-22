@@ -26,7 +26,7 @@ export const details: { label: string; value: string; href?: string }[] = [
   { label: "Expected graduation", value: "2027" },
   { label: "Current focus", value: "Full-stack development" },
   { label: "Currently learning", value: "DevOps, CI/CD and deployments" },
-  { label: "Availability", value: site.availability, href: "/#contact" },
+  { label: "Availability", value: site.availability, href: "/contact" },
 ];
 
 export const facts = [

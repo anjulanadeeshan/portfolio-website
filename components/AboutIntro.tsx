@@ -16,7 +16,7 @@ export function AboutIntro() {
 
       <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div className="max-w-[60ch] space-y-5 text-lg leading-relaxed text-muted">
-          <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
+          <p className="sm:text-xl sm:leading-relaxed">
             <Words>{"Hi, I'm Anjula, a"}</Words> <Strong>Computer Science</Strong>{" "}
             <Words>undergraduate at the University of Jaffna, currently based in Gampaha, Sri Lanka.</Words>
           </p>

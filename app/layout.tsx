@@ -4,6 +4,7 @@ import { DM_Sans, IBM_Plex_Mono, Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { SectionLinks } from "@/components/SectionLinks";
 import { Spotlight } from "@/components/Spotlight";
 import { Toaster } from "@/components/Toaster";
 import { site } from "@/content/site";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main">{children}</main>
           <Footer />
           <Toaster />
+          <SectionLinks />
         </ThemeProvider>
         <Analytics />
       </body>

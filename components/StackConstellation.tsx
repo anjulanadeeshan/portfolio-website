@@ -33,7 +33,7 @@ function Side({ tools, mirrored }: { tools: string[]; mirrored: boolean }) {
           <li key={name} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${points[i][0]}%`, top: `${points[i][1]}%` }}>
             <TechChip
               name={name}
-              href="/#stack"
+              href="/stack"
               lit={lit(i)}
               onActive={(on) => setActive(on ? i : null)}
               className="pointer-events-auto max-sm:size-10 max-sm:justify-center max-sm:border-transparent max-sm:bg-transparent max-sm:p-0 max-sm:[&>svg]:size-4 max-sm:[&>svg]:opacity-60"
